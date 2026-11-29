@@ -22,6 +22,10 @@ test('hel match med 2 spelare från start till slut', async ({ page }) => {
       // Matchen sparas efter varje händelse och kan återupptas.
       await page.reload();
       await expect(page.getByTestId('round-title')).toHaveText('Runda 11 / 21');
+      // Bakåtknappen efter omladdning visar menyn i stället för att lämna appen.
+      await page.goBack();
+      await expect(page.getByRole('dialog', { name: 'Meny' })).toBeVisible();
+      await page.getByRole('button', { name: 'Fortsätt spela' }).click();
       // Pausa till start och fortsätt därifrån.
       await page.getByRole('button', { name: 'Meny' }).click();
       await page.getByRole('button', { name: 'Pausa – till start' }).click();
@@ -43,6 +47,12 @@ test('hel match med 2 spelare från start till slut', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Matchen är slut' })).toBeVisible();
   await expect(page.getByTestId('winner')).toContainText('ANNA VANN');
   await expect(page.getByTestId('winner')).toContainText('241 p');
+
+  // Ångra sista rundan på matchslut, spela den igen och avsluta.
+  await page.getByRole('button', { name: '↶ Ångra sista rundan' }).click();
+  await expectActive(page, 'Bertil');
+  await page.getByTestId('stege-stanna').click();
+  await expect(page.getByTestId('winner')).toContainText('ANNA VANN');
 
   await page.getByRole('button', { name: 'Till start' }).click();
   await expect(page.getByRole('button', { name: /Fortsätt match/ })).toHaveCount(0);

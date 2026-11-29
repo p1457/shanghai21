@@ -242,3 +242,21 @@ describe('GameView – stegeläget', () => {
     expect(changes).toHaveLength(n);
   });
 });
+
+describe('GameView – rätta tidigare runda', () => {
+  it('protokollet rättar en avslutad runda (editRound) och Ångra tar tillbaka den', async () => {
+    const { user } = setup();
+    await dart(user, 1, 'S');
+    await user.click(screen.getByTestId('miss'));
+    await user.click(screen.getByTestId('miss'));
+    expect(screen.getByTestId('score-Anna')).toHaveTextContent('1');
+    await user.click(screen.getByRole('button', { name: 'Protokoll' }));
+    await user.click(screen.getByRole('button', { name: /^Anna, 1:/ }));
+    await user.selectOptions(screen.getByLabelText('Pil 1'), 'D1');
+    await user.click(screen.getByRole('button', { name: 'Spara rättning' }));
+    expect(screen.getByTestId('score-Anna')).toHaveTextContent('2');
+    expect(activeRow()).toHaveTextContent('Bertil');
+    await user.click(screen.getByTestId('undo'));
+    expect(screen.getByTestId('score-Anna')).toHaveTextContent('1');
+  });
+});

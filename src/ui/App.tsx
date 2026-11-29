@@ -102,7 +102,13 @@ export function App() {
         let r = routeFromHash();
         if (r === 'spel' && !a) r = 'start';
         if (r === 'slut') r = 'start';
-        window.history.replaceState({ idx: 0 }, '', hashOf(r));
+        if (r === 'spel') {
+          // Lägg start under spelvyn så att bakåtknappen inte stänger appen mitt i en match.
+          window.history.replaceState({ idx: 0 }, '', hashOf('start'));
+          window.history.pushState({ idx: 1 }, '', hashOf('spel'));
+        } else {
+          window.history.replaceState({ idx: 0 }, '', hashOf(r));
+        }
         routeRef.current = r;
         setRoute(r);
       } catch (e) {
