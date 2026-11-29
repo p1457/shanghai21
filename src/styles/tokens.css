@@ -1,0 +1,153 @@
+/* Designtokens – docs/design.md avsnitt 1 */
+:root {
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --font-num: var(--font-ui);
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.25rem;
+  --fs-3xl: 3rem;
+
+  --fw-normal: 400;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-black: 800;
+  --lh-tight: 1.1;
+  --lh-normal: 1.4;
+
+  --sp-0: 0;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  --tap-min: 48px;
+  --tap-num-h: 64px;
+  --tap-num-h-max: 76px;
+  --tap-bottom-h: 64px;
+  --tap-sdt-h: 112px;
+  --gap-grid: 6px;
+
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  --dur-fast: 120ms;
+  --dur-med: 240ms;
+  --dur-slow: 600ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --z-sheet: 20;
+  --z-toast: 30;
+  --z-effect: 40;
+
+  --sb-row-h: 28px;
+  --sb-row-h-max: 44px;
+  --header-h: 48px;
+
+  --pc-1: #E0383E;
+  --pc-2: #2E9E4F;
+  --pc-3: #3A7BD5;
+  --pc-4: #D9711A;
+  --pc-5: #9B59D0;
+  --pc-6: #1A9A9A;
+  --pc-7: #D9488F;
+  --pc-8: #A8841A;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-med: 0ms; --dur-slow: 0ms; }
+}
+
+/* Effekter avstängda i inställningarna: samma som reduced motion. */
+[data-effects="off"] { --dur-fast: 0ms; --dur-med: 0ms; --dur-slow: 0ms; }
+
+/* Tema Pub (standard) */
+:root, [data-theme="pub"] {
+  color-scheme: dark;
+  --c-bg:            #121512;
+  --c-surface:       #1C221D;
+  --c-surface-2:     #2A322C;
+  --c-surface-taken: #161A17;
+  --c-text:          #F3EBD3;
+  --c-text-muted:    #B5AE98;
+  --c-border:        #6E7A70;
+
+  --c-green:         #1E6B3A;
+  --c-green-bright:  #3FA35F;
+  --c-red:           #B0182B;
+  --c-red-bright:    #FF6B6B;
+  --c-gold:          #F2C14E;
+  --c-on-fill:       #F3EBD3;
+  --c-on-gold:       #121512;
+
+  --c-primary:       var(--c-green);
+  --c-primary-border:var(--c-green-bright);
+  --c-target:        var(--c-gold);
+  --c-focus:         var(--c-gold);
+  --c-danger-fill:   var(--c-red);
+  --c-danger-text:   var(--c-red-bright);
+  --c-leader-ring:   var(--c-gold);
+
+  --board-a:         #232823;
+  --board-b:         #2E352F;
+  --board-line:      #121512;
+  --board-label:     #F3EBD3;
+
+  --taken-stripes: repeating-linear-gradient(135deg,
+      transparent 0 6px, rgba(243,235,211,0.08) 6px 8px);
+
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.6);
+  --shadow-2: 0 4px 12px rgba(0,0,0,0.55);
+  --shadow-sheet: 0 -8px 24px rgba(0,0,0,0.6);
+  --theme-color: #121512;
+}
+
+/* Tema Ljust */
+[data-theme="ljust"] {
+  color-scheme: light;
+  --c-bg:            #FAFAF7;
+  --c-surface:       #FFFFFF;
+  --c-surface-2:     #EEEEE8;
+  --c-surface-taken: #E2E2DA;
+  --c-text:          #1A1C1A;
+  --c-text-muted:    #5C605A;
+  --c-border:        #8A8F86;
+
+  --c-green:         #1E6B3A;
+  --c-green-bright:  #1E6B3A;
+  --c-red:           #B0182B;
+  --c-red-bright:    #B0182B;
+  --c-gold:          #F2C14E;
+  --c-on-fill:       #FFFFFF;
+  --c-on-gold:       #1A1C1A;
+
+  --c-primary:       var(--c-green);
+  --c-primary-border:var(--c-green);
+  --c-target:        #8A5A00;
+  --c-focus:         #1E6B3A;
+  --c-danger-fill:   var(--c-red);
+  --c-danger-text:   var(--c-red);
+  --c-leader-ring:   var(--c-target);
+
+  --board-a:         #FFFFFF;
+  --board-b:         #EEEEE8;
+  --board-line:      #8A8F86;
+  --board-label:     #1A1C1A;
+
+  --taken-stripes: repeating-linear-gradient(135deg,
+      transparent 0 6px, rgba(26,28,26,0.08) 6px 8px);
+
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.12);
+  --shadow-2: 0 4px 12px rgba(0,0,0,0.12);
+  --shadow-sheet: 0 -8px 24px rgba(0,0,0,0.14);
+  --theme-color: #FAFAF7;
+}
