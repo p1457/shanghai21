@@ -25,7 +25,7 @@ Status: utkast, runda 3 av frågor besvarad (2026-11-29). Appens namn: **Shangha
 - Före match: välja deltagare och ändra startordning genom att dra.
 - En gemensam enhet för inmatning.
 - Inmatning: 20 sifferknappar. Tryck på en siffra ger tre knappar (S/D/T). Miss-knapp.
-- Stege-knapp: ett klick låser den i nedtryckt läge, och därefter trycker man på stegens siffror (ingen S/D/T).
+- Stege-knapp: ett klick låser den i nedtryckt läge och byter inmatningen till en darttavla. Man trycker på en sektion och väljer sedan S/D/T (bara för MPR). Bull ger valen Bull/Bullseye.
 - Efter 3 pilar går turen vidare automatiskt om bara ett fält är möjligt, annars väljer man fält. Knappar för att gå tillbaka och rätta.
 - Ångra i flera steg. Pågående match sparas och kan återupptas.
 - Under match visas alla spelares namn, poäng, snitt, MPR och träffprocent ovanför inmatningsdelen.
