@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Testfall T01–T75 (inkl. T65b) från docs/regler.md avsnitt 8.
 // Varje fall körs både mot de rena funktionerna och genom match-reducern.
 import { describe, expect, it } from 'vitest';

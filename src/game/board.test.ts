@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { BOARD_ORDER, areNeighbors, isArc, neighbors } from './board.ts';
 import type { Section } from './types.ts';

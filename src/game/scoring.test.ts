@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { parseOmgangar, parseThrow } from './notation.ts';
 import { evaluateRound } from './round.ts';

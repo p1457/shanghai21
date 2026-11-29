@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { createMatch, matchReducer, replay } from './match.ts';
 import { parseDart, parseThrow } from './notation.ts';
