@@ -31,7 +31,7 @@ import {
 import { useSettings } from '../settings.tsx';
 import { BottomBar, type StegeButtonState } from './BottomBar.tsx';
 import { LadderBoard, ladderCandidates } from './LadderBoard.tsx';
-import { NumberGrid, SdtBar } from './NumberGrid.tsx';
+import { NumberGrid } from './NumberGrid.tsx';
 import { EditRoundSheet, ProtocolSheet } from './Protocol.tsx';
 import { DartSlots, RoundInfo, type FieldStatus } from './RoundInfo.tsx';
 import { ScoreBoard } from './ScoreBoard.tsx';
@@ -74,7 +74,7 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
   const [sdt, setSdt] = useState<SdtTarget>(null);
   const [editing, setEditing] = useState<number | null>(null);
   /** Förvald siffra i vanlig inmatning. Ligger kvar tills rundan eller spelaren byts. */
-  const [selected, setSelected] = useState<Section | null>(null);
+  const [selection, setSelection] = useState<{ key: string; n: Section } | null>(null);
   /** Senaste "Nästa": händelseintervallet, så att Ångra kan ta bort det i ett steg. */
   const nextBatch = useRef<{ from: number; to: number } | null>(null);
   const [toast, setToast] = useState<ToastState>(null);
@@ -184,11 +184,11 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
   const batchActive = nextBatch.current !== null && nextBatch.current.to === state.events.length;
   const uLabel = batchActive ? 'Ångra Nästa' : uLabelBase;
 
-  // Ny runda eller ny spelare: ingen siffra förvald.
+  // Ny runda eller ny spelare: ingen siffra förvald. Valet hör till turen, så det
+  // försvinner direkt i samma rendering när turen byts.
   const turnKey = `${state.currentPlayerIndex ?? '-'}:${state.roundNumber ?? '-'}`;
-  useEffect(() => {
-    setSelected(null);
-  }, [turnKey]);
+  const selected = selection && selection.key === turnKey ? selection.n : null;
+  const setSelected = (n: Section | null) => setSelection(n === null ? null : { key: turnKey, n });
 
   const mode =
     !turn
@@ -486,7 +486,18 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
             }}
           />
         )}
-        {showGrid && <SdtBar selected={selected} dartNo={dartNo} editing={editing !== null} onPick={onPickBar} />}
+        {showGrid && selected !== null && sdt === null && (
+          // S/D/T-kortet ligger kvar med den valda siffran tills rundans tre pilar är inmatade.
+          <SdtSheet
+            number={selected}
+            dartNo={dartNo}
+            isTaken={isTakenNumber(selected)}
+            ladder={false}
+            editing={editing !== null}
+            onPick={onPickBar}
+            onClose={() => setSelected(null)}
+          />
+        )}
 
         {choiceSheet}
         {mode === 'stegeAwait' && editing === null && ladderInfo && (

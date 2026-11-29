@@ -130,14 +130,16 @@ test('snabb inmatning: ett tryck per pil, byte av siffra, Nästa och ångra', as
   await page.getByTestId('sdt-S').click();
   await page.getByTestId('sdt-T').click();
   await expect(page.getByTestId('slot-2')).toContainText('T20');
-  await expect(page.getByTestId('num-20')).toHaveAttribute('aria-pressed', 'true');
-  // Byte av siffra mitt i rundan.
+  await expect(page.getByRole('dialog', { name: 'Pil 3 av 3: 20' })).toBeVisible();
+  // Byte av siffra mitt i rundan: "Byt siffra" stänger kortet, sedan väljs en ny siffra.
+  await page.getByTestId('byt-siffra').click();
+  await expect(page.getByTestId('sdt-S')).toHaveCount(0);
   await page.getByTestId('num-5').click();
   await page.getByTestId('sdt-S').click();
   await expect(page.getByTestId('choose-20')).toContainText('80 p');
   await page.getByTestId('choose-20').click();
   await expectActive(page, 'Bertil');
-  await expect(page.getByTestId('sdt-S')).toBeDisabled();
+  await expect(page.getByTestId('sdt-S')).toHaveCount(0); // kortet stängt vid ny spelare
 
   // Nästa efter 1 pil: 2 missar, rundan förs in automatiskt.
   await dart(page, 'T3');

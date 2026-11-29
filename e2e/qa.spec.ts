@@ -548,7 +548,7 @@ test.describe('robusthet', () => {
     await expect(page.getByTestId('score-Solo')).toHaveText('60');
     expect(await sbRow(page, 'Solo')).toEqual(['60', '60,0', '3,00', '67 %']);
     // Ny runda: ingen siffra förvald.
-    await expect(page.getByTestId('sdt-S')).toBeDisabled();
+    await expect(page.getByTestId('sdt-S')).toHaveCount(0);
     await page.getByTestId('undo').click();
     await expect(page.getByTestId('score-Solo')).toHaveText('0');
     await expect(page.getByTestId('slot-3')).toContainText('·');
@@ -591,8 +591,7 @@ test.describe('robusthet', () => {
     await expect(page.getByTestId('score-Solo')).toHaveText('80');
     // Rätta pil 1 i pågående runda: S5 -> D5.
     await page.getByTestId('slot-1').click();
-    await page.getByTestId('num-5').click();
-    await page.getByTestId('sdt-D').click();
+    await dart(page, 'D5');
     await shot(page, 'bug-editround-lost');
     await expect(page.getByTestId('score-Solo')).toHaveText('80');
   });

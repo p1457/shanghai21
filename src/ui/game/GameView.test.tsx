@@ -37,13 +37,15 @@ const activeRow = () => document.querySelector('tr[aria-current="true"]');
 describe('GameView – inmatning', () => {
   it('siffra → S/D/T registrerar en pil, och siffran ligger kvar förvald', async () => {
     const { user, last } = setup();
-    expect(screen.getByTestId('sdt-S')).toBeDisabled();
+    expect(screen.queryByTestId('sdt-S')).toBeNull();
     await user.click(screen.getByTestId('num-20'));
+    expect(screen.getByRole('dialog', { name: 'Pil 1 av 3: 20' })).toBeInTheDocument();
     expect(screen.getByTestId('num-20')).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('sdt-T')).toHaveAccessibleName('Trippel 20, 60 poäng');
     await user.click(screen.getByTestId('sdt-T'));
     expect(screen.getByTestId('slot-1')).toHaveTextContent('T20');
-    expect(screen.getByTestId('num-20')).toHaveAttribute('aria-pressed', 'true');
+    // Kortet ligger kvar med samma siffra.
+    expect(screen.getByRole('dialog', { name: 'Pil 2 av 3: 20' })).toBeInTheDocument();
     expect(last().events).toHaveLength(1);
   });
 
@@ -59,15 +61,19 @@ describe('GameView – inmatning', () => {
     expect(activeRow()).toHaveTextContent('Bertil');
     // Ny spelare: ingen siffra förvald.
     expect(screen.getByTestId('num-20')).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByTestId('sdt-S')).toBeDisabled();
+    expect(screen.queryByTestId('sdt-S')).toBeNull();
   });
 
   it('byte av siffra mitt i rundan', async () => {
     const { user } = setup();
     await user.click(screen.getByTestId('num-20'));
     await user.click(screen.getByTestId('sdt-S'));
-    await user.click(screen.getByTestId('num-5'));
+    // "Byt siffra" stänger kortet och visar rutnätet.
+    await user.click(screen.getByTestId('byt-siffra'));
+    expect(screen.queryByTestId('sdt-S')).toBeNull();
     expect(screen.getByTestId('num-20')).toHaveAttribute('aria-pressed', 'false');
+    await user.click(screen.getByTestId('num-5'));
+    expect(screen.getByRole('dialog', { name: 'Pil 2 av 3: 5' })).toBeInTheDocument();
     await user.click(screen.getByTestId('sdt-D'));
     expect(screen.getByTestId('slot-2')).toHaveTextContent('D5');
   });

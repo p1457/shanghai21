@@ -25,6 +25,7 @@ export function SdtSheet({
   ladder,
   onPick,
   onClose,
+  editing = false,
 }: {
   number: Section;
   dartNo: number;
@@ -32,16 +33,28 @@ export function SdtSheet({
   ladder: boolean;
   onPick: (m: Mult) => void;
   onClose: () => void;
+  /** Pilen ersätter en redan inmatad pil. */
+  editing?: boolean;
 }) {
   return (
     <Sheet
       className="sdt-sheet"
       modal={false}
-      title={`${ladder ? 'Stegpil' : 'Pil'} ${dartNo} av 3: ${number}`}
+      title={
+        <>
+          {ladder ? 'Stegpil' : editing ? 'Ändrar pil' : 'Pil'} {dartNo} av 3: <span className="sdt-big">{number}</span>
+        </>
+      }
       titleExtra={
-        <button type="button" className="sheet-close" onClick={onClose} aria-label="Stäng">
-          ✕ Stäng
-        </button>
+        ladder ? (
+          <button type="button" className="sheet-close" onClick={onClose} aria-label="Stäng">
+            ✕ Stäng
+          </button>
+        ) : (
+          <button type="button" className="sheet-close swap" onClick={onClose} data-testid="byt-siffra">
+            ✕ Byt siffra
+          </button>
+        )
       }
     >
       <div className="sdt-row">

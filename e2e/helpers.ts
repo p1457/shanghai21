@@ -35,6 +35,16 @@ export async function dart(page: Page, d: string): Promise<void> {
   }
   const m = d[0]!;
   const n = d.slice(1);
+  // S/D/T-kortet ligger kvar med förra siffran: samma siffra = ett tryck, annars "Byt siffra".
+  const card = page.getByRole('dialog', { name: /av 3:/ });
+  if (await card.isVisible()) {
+    const title = (await card.getByRole('heading').textContent({ timeout: 2000 }).catch(() => '')) ?? '';
+    if (title.trim().endsWith(`: ${n}`)) {
+      await page.getByTestId(`sdt-${m}`).click();
+      return;
+    }
+    if (await card.isVisible()) await page.getByTestId('byt-siffra').click();
+  }
   await page.getByTestId(`num-${n}`).click();
   await page.getByTestId(`sdt-${m}`).click();
 }

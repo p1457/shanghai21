@@ -539,20 +539,18 @@ Bredd: 412 − 2 × 8 = 396 px. Sifferknapparna blir (396 − 4 × 6) / 5 = 74,4
 ### 3.2b Ändringar efter speltest (2026-11-29, ersätter motsvarande delar av 3.2–3.6)
 
 - **Fältremsan är borttagen.** De små chipsen med lediga fält mellan resultattavlan och inmatningen finns inte längre, eftersom sifferknapparna redan visar vilka fält som är upptagna (✓, snedränder och poäng). Ytan går till inmatningen. Skärmläsare får fortfarande sammanfattningen "Lediga fält: …".
-- **S/D/T ligger kvar efter varje pil.** S/D/T är nu ingen ark som täcker rutnätet. Det är en **fast rad med tre knappar (64 px) direkt ovanför nedre raden**, och det läget valdes för att det är närmast tummen. Rutnätet syns alltid.
-  - Ett tryck på en siffra **förväljer** den. Knappen blir grön med vit inre ram och `aria-pressed="true"`, och S/D/T-knapparna visar till exempel "S 20 · 20 p", "D 20 · 40 p" och "T 20 · 60 p".
-  - Ett tryck på S, D eller T registrerar pilen. Siffran ligger kvar förvald, så nästa pil på samma siffra kräver bara **ett tryck**.
-  - Ett tryck på en annan siffra byter den förvalda. Miss fungerar som förut och behåller den förvalda siffran.
-  - Ingen siffra är förvald vid ny runda eller ny spelare. Då är S/D/T inaktiva med texten "välj siffra".
-  - Ångra eller rättning av en pil i samma runda nollställer inte den förvalda siffran. Vid rättning ersätter S/D/T den markerade pilen med den förvalda siffran, eller med en ny siffra om man trycker på en först.
-  - Efter 3 pilar fungerar allt som förut: fältvalet visas, eller så går turen vidare automatiskt.
-  - I stegeläget används fortfarande S/D/T-arket på tavlan (3.9).
+- **S/D/T-kortet ligger kvar efter varje pil** (reviderat efter användarens feedback; den fasta S/D/T-raden utgår). Kortet ser ut som S/D/T-arket i 3.5: ett eget kort ovanför nedre raden med rubriken "Pil 2 av 3:" och den valda siffran stort (48 px), till exempel "20", samt tre stora S/D/T-knappar med poängen.
+  - Ett tryck på en siffra öppnar kortet. Ett tryck på S, D eller T registrerar pilen, och **kortet ligger kvar med samma siffra**, så nästa pil på samma siffra kräver bara ett tryck.
+  - **Byte av siffra:** kortet täcker rutnätets nedre rader. Därför har det en tydlig knapp, **"✕ Byt siffra"**, uppe till höger, som stänger kortet och visar hela rutnätet. Därefter öppnar ett tryck på en ny siffra kortet med den siffran. Ett byte tar alltså två tryck plus S/D/T.
+  - Miss, Ångra och Nästa i nedre raden syns och fungerar som vanligt medan kortet är öppet. Miss och Ångra eller rättning inom samma runda behåller kortet. Vid rättning heter rubriken "Ändrar pil N av 3".
+  - Kortet stängs, och ingen siffra är förvald, när rundan är slut, när turen går vidare eller när fältvalet visas. Valet hör till turen och försvinner direkt vid turbyte.
+  - I stegeläget används fortfarande S/D/T-arket på tavlan (3.9), med "✕ Stäng".
 - **Nästa.** Nedre raden har fyra knappar: **Miss, Stege, Ångra och Nästa ›** (bredderna 1 : 1 : 1,25 : 1). Nästa ligger längst ner till höger, och med "Ångra till vänster" blir ordningen Ångra, Miss, Stege, Nästa.
   - Nästa fyller rundans återstående pilar med Miss och avslutar rundan, med fältval, strykning eller auto-val som vanligt. Med 0 pilar blir det 3 missar.
   - Ångra direkt efter Nästa tar bort alla missarna i **ett** steg, med etiketten "Ångra Nästa".
   - Nästa är avstängd i stegeläget, vid fältval och medan en pil rättas.
   - Vid 360 px är varje knapp i nedre raden minst 77 × 64 px.
-- **Toasten** ligger överst i inmatningsytan, över pilplatserna som är tomma vid turbyte. Den täcker inte S/D/T eller rutnätet.
+- **Toasten** ligger överst i inmatningsytan, över pilplatserna som är tomma vid turbyte, och täcker inte S/D/T-kortet.
 
 ### 3.3 Resultattavlan
 
