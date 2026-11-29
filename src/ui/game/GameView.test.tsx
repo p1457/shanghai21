@@ -165,8 +165,8 @@ describe('GameView – stegeläget', () => {
     await sector(user, 18, 'D');
     // Inget fältval: direkt Stanna/Fortsätt
     expect(screen.queryByText('Välj fält för rundan')).not.toBeInTheDocument();
-    expect(screen.getByTestId('stege-stanna')).toHaveTextContent('STANNA (30 p)');
-    expect(screen.getByTestId('stege-fortsatt')).toHaveTextContent('nästa värde 66 p');
+    expect(screen.getByTestId('stege-stanna')).toHaveTextContent('STANNA (97 p)'); // T20 + S1 + D18
+    expect(screen.getByTestId('stege-fortsatt')).toHaveTextContent('riskerar 97 p');
     expect(screen.getByRole('button', { name: /STEGE · LÅST/ })).toHaveAttribute('aria-pressed', 'true');
     expect(last().turn?.phase).toBe('stege');
   });
@@ -184,7 +184,7 @@ describe('GameView – stegeläget', () => {
     expect(last().turn).toEqual({ phase: 'throwing', darts: [{ section: 20, mult: 'S' }, { section: 1, mult: 'S' }] });
   });
 
-  it('Fortsätt och Stanna ger 66 p och turen går vidare', async () => {
+  it('Fortsätt och Stanna ger summan av pilarna (62 p) och turen går vidare', async () => {
     const { user } = setup();
     await user.click(screen.getByRole('button', { name: 'STEGE' }));
     await sector(user, 20);
@@ -197,7 +197,7 @@ describe('GameView – stegeläget', () => {
     await sector(user, 4);
     await sector(user, 13);
     await user.click(screen.getByTestId('stege-stanna'));
-    expect(screen.getByTestId('score-Anna')).toHaveTextContent('66');
+    expect(screen.getByTestId('score-Anna')).toHaveTextContent('62');
     expect(activeRow()).toHaveTextContent('Bertil');
   });
 

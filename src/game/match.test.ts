@@ -59,9 +59,9 @@ describe('match-reducern', () => {
     expect(s.finished).toBe(false);
     s = lastStege(s);
 
-    const full = SECTIONS.reduce((sum, n) => sum + 6 * n + 50, 0) + 30;
-    expect(full).toBe(2290);
-    expect(s.players.map((p) => p.total)).toEqual([2290, 2290 - 56]);
+    const full = SECTIONS.reduce((sum, n) => sum + 6 * n + 50, 0) + 39;
+    expect(full).toBe(2299); // 20 Shanghai-rundor + stege 20+1+18
+    expect(s.players.map((p) => p.total)).toEqual([2299, 2299 - 56]);
     expect(s).toMatchObject({ finished: true, winners: ['A'], currentPlayerIndex: null, turn: null });
     expect(matchReducer(s, { type: 'addDart', dart: parseDart('S1') }).error).toMatch(/slut/);
   });
@@ -73,7 +73,7 @@ describe('match-reducern', () => {
       s = shanghai(s, n);
     }
     s = lastStege(lastStege(s));
-    expect(s.players.map((p) => p.total)).toEqual([2290, 2290]);
+    expect(s.players.map((p) => p.total)).toEqual([2299, 2299]);
     expect(s.winners).toEqual(['A', 'B']);
   });
 
@@ -115,7 +115,7 @@ describe('match-reducern', () => {
     expect(s.players[0]!.rounds).toHaveLength(0);
     expect(s.turn).toMatchObject({ phase: 'stege', current: [parseDart('4'), parseDart('13')] });
     s = run(throwDarts(s, '6'), { type: 'stegeStop' });
-    expect(lastRound(s).score).toBe(66);
+    expect(lastRound(s).score).toBe(62); // 20+1+18 + 4+13+6
   });
 
   it('stegeläget går att slå på och av innan rundans pilar är kastade', () => {
@@ -142,7 +142,7 @@ describe('match-reducern', () => {
       '20,1,18 | 4,13,6 | 10,15,2 | 17,3,19 | 7,16,8 | 11,14,5 | 9,12,BE',
       false,
     );
-    expect(lastRound(s)).toMatchObject({ score: 336, stats: { marks: 22, darts: 21, hits: 21 } });
+    expect(lastRound(s)).toMatchObject({ score: 260, stats: { marks: 22, darts: 21, hits: 21 } }); // 1–20 + bullseye 50
   });
 
   it('ogiltiga åtgärder ändrar inget utom error, och nästa giltiga åtgärd nollställer det', () => {
@@ -218,7 +218,7 @@ describe('match-reducern', () => {
         roundIndex: 20,
         input: { kind: 'stege', omgangar: [parseThrow('20, 1, 18'), parseThrow('4, 13, 6')] },
       });
-      expect(s.players[1]!.total).toBe(2290 + 36);
+      expect(s.players[1]!.total).toBe(2299 - 39 + 62);
       expect(s.winners).toEqual(['B']);
     });
   });

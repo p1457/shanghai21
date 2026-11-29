@@ -37,6 +37,7 @@ function OrderRow({
 }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: profile.id,
+    attributes: { roleDescription: 'flyttbar spelare' },
   });
   return (
     <li
@@ -120,6 +121,8 @@ export function MatchSetupScreen({
 
   const byId = new Map(profiles.map((p) => [p.id, p]));
   const ordered = order.map((id) => byId.get(id)).filter((p): p is PlayerProfile => !!p);
+  const nameOf = (id: string | number) => byId.get(String(id))?.name ?? 'Spelaren';
+  const posOf = (id: string | number) => order.indexOf(String(id)) + 1;
   const toggle = (id: string) => setOrder((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
   const move = (from: number, to: number) => setOrder((o) => arrayMove(o, from, to));
   const onDragEnd = (e: DragEndEvent) => {
@@ -162,7 +165,25 @@ export function MatchSetupScreen({
         {loaded && ordered.length > 0 && (
           <>
             <h2 className="section-title">Startordning (dra i ≡ eller använd ▲▼)</h2>
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={onDragEnd}
+              accessibility={{
+                screenReaderInstructions: {
+                  draggable:
+                    'Tryck mellanslag eller Enter för att lyfta spelaren. Flytta med piltangenterna, släpp med mellanslag eller Enter och avbryt med Escape.',
+                },
+                announcements: {
+                  onDragStart: ({ active }) => `${nameOf(active.id)} är lyft, plats ${posOf(active.id)} av ${ordered.length}.`,
+                  onDragOver: ({ active, over }) =>
+                    over ? `${nameOf(active.id)} flyttas till plats ${posOf(over.id)} av ${ordered.length}.` : `${nameOf(active.id)} är utanför listan.`,
+                  onDragEnd: ({ active, over }) =>
+                    over ? `${nameOf(active.id)} släpptes på plats ${posOf(over.id)}.` : `${nameOf(active.id)} släpptes.`,
+                  onDragCancel: ({ active }) => `Flytten avbröts. ${nameOf(active.id)} ligger kvar.`,
+                },
+              }}
+            >
               <SortableContext items={ordered.map((p) => p.id)} strategy={verticalListSortingStrategy}>
                 <ol className="order-list">
                   {ordered.map((p, i) => (

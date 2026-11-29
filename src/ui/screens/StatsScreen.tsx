@@ -351,7 +351,7 @@ function ProgressTab({ players, colors }: { players: PlayerStatsSummary[]; color
 
   const W = 380;
   const H = 240;
-  const pad = { l: 40, r: 64, t: 12, b: 28 };
+  const pad = { l: 40, r: 78, t: 12, b: 28 };
   const shown = players.map((p, idx) => ({ p, idx })).filter(({ p }) => on.includes(p.playerId));
   const lines = shown.map(({ p, idx }) => {
     const pts = series[p.playerId] ?? [];
@@ -365,6 +365,21 @@ function ProgressTab({ players, colors }: { players: PlayerStatsSummary[]; color
   const sx = (i: number) => pad.l + (maxN <= 1 ? (W - pad.l - pad.r) / 2 : (i * (W - pad.l - pad.r)) / (maxN - 1));
   const sy = (v: number) => pad.t + (1 - (v - yMin) / (niceMax - yMin)) * (H - pad.t - pad.b);
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => yMin + f * (niceMax - yMin));
+  // Namnetiketter i högermarginalen, förskjutna så att de inte överlappar varandra.
+  const labels = lines
+    .map((l) => {
+      let lastIdx = -1;
+      l.vals.forEach((v, i) => v !== null && (lastIdx = i));
+      if (lastIdx < 0) return null;
+      const name = l.p.name.length > 9 ? `${l.p.name.slice(0, 8)}…` : l.p.name;
+      return { id: l.p.playerId, name, px: sx(lastIdx), py: sy(l.vals[lastIdx]!), y: sy(l.vals[lastIdx]!) };
+    })
+    .filter((x): x is NonNullable<typeof x> => !!x)
+    .sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labels.length; i++) labels[i]!.y = Math.max(labels[i]!.y, labels[i - 1]!.y + 13);
+  const overflow = labels.length ? labels[labels.length - 1]!.y - (H - pad.b) : 0;
+  if (overflow > 0) for (const lb of labels) lb.y = Math.max(pad.t, lb.y - overflow);
+  const labelX = W - pad.r + 10;
 
   if (players.length === 0) return <p className="muted">Ingen statistik än.</p>;
   return (
@@ -444,7 +459,6 @@ function ProgressTab({ players, colors }: { players: PlayerStatsSummary[]; color
             {lines.map((l) => {
               const color = colors[l.p.playerId] ?? 'var(--pc-1)';
               const pts = l.vals.map((v, i) => (v === null ? null : { x: sx(i), y: sy(v), v, i })).filter((p): p is NonNullable<typeof p> => !!p);
-              const last = pts[pts.length - 1];
               return (
                 <g key={l.p.playerId}>
                   <polyline points={pts.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={color} strokeWidth={2} />
@@ -467,14 +481,17 @@ function ProgressTab({ players, colors }: { players: PlayerStatsSummary[]; color
                       />
                     </g>
                   ))}
-                  {last && (
-                    <text x={last.x + 8} y={last.y} dominantBaseline="central" className="end-label">
-                      {l.p.name}
-                    </text>
-                  )}
                 </g>
               );
             })}
+            {labels.map((lb) => (
+              <g key={lb.id}>
+                <line x1={lb.px + 7} y1={lb.py} x2={labelX - 3} y2={lb.y} className="leader" />
+                <text x={labelX} y={lb.y} dominantBaseline="central" className="end-label">
+                  {lb.name}
+                </text>
+              </g>
+            ))}
           </svg>
           {tip && (
             <div className="chart-tip" style={{ left: `${(tip.x / W) * 100}%`, top: `${(tip.y / H) * 100}%` }} role="status">

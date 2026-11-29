@@ -159,10 +159,10 @@ interface StegeRow {
 }
 
 const startRows: StegeRow[] = [
-  { id: 'T26', kast: '20, 1, 18', val: 'Stege, stanna', score: 30 },
-  { id: 'T27', kast: 'T1, S18, D20', val: 'Stege, stanna', score: 30 },
-  { id: 'T28', kast: '5, 20, 1', val: 'Stege, stanna', score: 30 },
-  { id: 'T29', kast: '12, 5, 20', val: 'Stege, stanna', score: 30 },
+  { id: 'T26', kast: '20, 1, 18', val: 'Stege, stanna', score: 39 },
+  { id: 'T27', kast: 'T1, S18, D20', val: 'Stege, stanna', score: 61 },
+  { id: 'T28', kast: '5, 20, 1', val: 'Stege, stanna', score: 26 },
+  { id: 'T29', kast: '12, 5, 20', val: 'Stege, stanna', score: 37 },
 ];
 
 const noStartRows: { id: string; kast: string; legal: string }[] = [
@@ -176,35 +176,35 @@ const noStartRows: { id: string; kast: string; legal: string }[] = [
 // ---------- 8.4 och 8.5 Stege, förlängning och omgång 7 ----------
 
 const extRows: StegeRow[] = [
-  { id: 'T35', kast: '20,1,18 | 4,13,6', val: 'fortsätt, stanna', score: 66 },
-  { id: 'T36', kast: '20,1,18 | 6,4,13', val: 'fortsätt, stanna', score: 66 },
-  { id: 'T37', kast: '20,1,18 | 5,12,9', val: 'fortsätt, stanna', score: 66 },
-  { id: 'T38', kast: '20,1,18 | 5,4,13', val: 'fortsätt, stanna', score: 66 },
-  { id: 'T39', kast: '9,12,5 | 1,20,18', val: 'fortsätt, stanna', score: 66 },
-  { id: 'T40', kast: 'T20,D1,S18 | T4,D13,S6', val: 'fortsätt, stanna', score: 66 },
+  { id: 'T35', kast: '20,1,18 | 4,13,6', val: 'fortsätt, stanna', score: 62 },
+  { id: 'T36', kast: '20,1,18 | 6,4,13', val: 'fortsätt, stanna', score: 62 },
+  { id: 'T37', kast: '20,1,18 | 5,12,9', val: 'fortsätt, stanna', score: 65 },
+  { id: 'T38', kast: '20,1,18 | 5,4,13', val: 'fortsätt, stanna', score: 61 },
+  { id: 'T39', kast: '9,12,5 | 1,20,18', val: 'fortsätt, stanna', score: 65 },
+  { id: 'T40', kast: 'T20,D1,S18 | T4,D13,S6', val: 'fortsätt, stanna', score: 124 },
   { id: 'T41', kast: '20,1,18 | 4,13,13', val: 'fortsätt', score: 0 },
   { id: 'T42', kast: '20,1,18 | 4,13,1', val: 'fortsätt', score: 0 },
   { id: 'T43', kast: '20,1,18 | 4,13,M', val: 'fortsätt', score: 0 },
   { id: 'T44', kast: '20,1,18 | 4,6,10', val: 'fortsätt', score: 0 },
   { id: 'T45', kast: '20,1,18 | 13,6,10', val: 'fortsätt', score: 0 },
   { id: 'T46', kast: '20,1,18 | 4,13,B', val: 'fortsätt', score: 0 },
-  { id: 'T47', kast: '20,1,18 | 4,13,6 | 10,15,2', val: 'fortsätt, fortsätt, stanna', score: 108 },
+  { id: 'T47', kast: '20,1,18 | 4,13,6 | 10,15,2', val: 'fortsätt, fortsätt, stanna', score: 89 },
   { id: 'T48', kast: '20,1,18 | 4,13,6 | 10,15,M', val: 'fortsätt, fortsätt', score: 0 },
-  { id: 'T49', kast: '20,1,18 | 4,13,6 | 10,15,2 | 17,3,19', val: 'fortsätt ×3, stanna', score: 156 },
-  { id: 'T50', kast: '20,1,18 | 4,13,6 | 10,15,2 | 17,3,19 | 7,16,8', val: 'fortsätt ×4, stanna', score: 210 },
+  { id: 'T49', kast: '20,1,18 | 4,13,6 | 10,15,2 | 17,3,19', val: 'fortsätt ×3, stanna', score: 128 },
+  { id: 'T50', kast: '20,1,18 | 4,13,6 | 10,15,2 | 17,3,19 | 7,16,8', val: 'fortsätt ×4, stanna', score: 159 },
   {
     id: 'T51',
     kast: '20,1,18 | 4,13,6 | 10,15,2 | 17,3,19 | 7,16,8 | 11,14,5',
     val: 'fortsätt ×5, stanna',
-    score: 270,
+    score: 189,
   },
   { id: 'T52', kast: '20,1,18 | 4,13,6 | 10,15,2 | 17,3,19 | 7,16,8 | 11,9,5', val: 'fortsätt ×5', score: 0 },
 ];
 
 const T51_BASE = '20,1,18 | 4,13,6 | 10,15,2 | 17,3,19 | 7,16,8 | 11,14,5';
 const om7Rows: StegeRow[] = [
-  { id: 'T53', kast: `${T51_BASE} | 9, 12, B`, val: 'fortsätt ×6', score: 336 },
-  { id: 'T54', kast: `${T51_BASE} | B, 12, 9`, val: 'fortsätt ×6', score: 336 },
+  { id: 'T53', kast: `${T51_BASE} | 9, 12, B`, val: 'fortsätt ×6', score: 235 },
+  { id: 'T54', kast: `${T51_BASE} | B, 12, 9`, val: 'fortsätt ×6', score: 235 },
   { id: 'T55', kast: `${T51_BASE} | 9, 12, M`, val: 'fortsätt ×6', score: 0 },
   { id: 'T56', kast: `${T51_BASE} | 9, 12, 20`, val: 'fortsätt ×6', score: 0 },
   { id: 'T57', kast: `${T51_BASE} | 9, B, 14`, val: 'fortsätt ×6', score: 0 },
@@ -292,9 +292,9 @@ const statsRows: StatsRow[] = [
     id: 'T65',
     kast: '20,1,18 | 4,13,6 | 10,15,2',
     val: 'stege',
-    marks: 9, darts: 9, hits: 9, mpr: '3,00', pct: '100,0 %', score: 108,
+    marks: 9, darts: 9, hits: 9, mpr: '3,00', pct: '100,0 %', score: 89,
   },
-  { id: 'T65b', kast: 'T20,D1,S18', val: 'stege', marks: 6, darts: 3, hits: 3, mpr: '6,00', pct: '100,0 %', score: 30 },
+  { id: 'T65b', kast: 'T20,D1,S18', val: 'stege', marks: 6, darts: 3, hits: 3, mpr: '6,00', pct: '100,0 %', score: 80 },
   {
     id: 'T66',
     kast: '20,1,18 | 4,13,6 | 10,15,M',
@@ -306,7 +306,7 @@ const statsRows: StatsRow[] = [
     id: 'T68',
     kast: `${T51_BASE} | 9, 12, B`,
     val: 'stege',
-    marks: 21, darts: 21, hits: 21, mpr: '3,00', pct: '100,0 %', score: 336,
+    marks: 21, darts: 21, hits: 21, mpr: '3,00', pct: '100,0 %', score: 235,
   },
 ];
 
@@ -341,11 +341,11 @@ describe('8.6 MPR och träffprocent', () => {
     s = playStatsRow(s, statsRows.find((r) => r.id === 'T59')!);
     s = playStatsRow(s, statsRows.find((r) => r.id === 'T65')!);
     const ps = playerStats(s.players[0]!);
-    expect(ps).toMatchObject({ marks: 13, darts: 12, hits: 11, points: 188, rounds: 2 });
+    expect(ps).toMatchObject({ marks: 13, darts: 12, hits: 11, points: 169, rounds: 2 });
     expect(ps.mpr).toBe(3.25);
     expect(formatMpr(ps.mpr)).toBe('3,25');
     expect(formatPercent(ps.hitPercent)).toBe(pct('91,7 %'));
-    expect(formatAverage(ps.average)).toBe('94,0');
+    expect(formatAverage(ps.average)).toBe('84,5');
   });
 
   it('T70: match med 3 rundor (T61 + T63 + T66)', () => {

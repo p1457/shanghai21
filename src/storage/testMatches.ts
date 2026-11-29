@@ -26,7 +26,7 @@ function playTurn(s: MatchState, round: number, o: PlanOptions): MatchState {
 }
 
 /** Förväntad totalpoäng för en plan. */
-export function expectedTotal(o: PlanOptions, stegeScore = 30): number {
+export function expectedTotal(o: PlanOptions, stegeScore = 39): number { // 20+1+18
   const m = o.mult === 'D' ? 2 : o.mult === 'T' ? 3 : 1;
   let t = 0;
   for (const n of SECTIONS) t += o.shanghaiOn?.includes(n) ? 6 * n + 50 : m * n;

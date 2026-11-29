@@ -167,14 +167,30 @@ export function validateStege(omgangar: readonly (readonly Dart[])[]): StegeVali
   return { status: k === MAX_OMGANGAR ? 'komplett' : 'kanFortsatta', completed: k, failedAt: null, sections };
 }
 
-/** Stegepoäng för k lyckade omgångar: 3k × (9 + k) (regler 3.7). */
-export function stegeScore(k: number): number {
-  if (!Number.isInteger(k) || k < 0 || k > MAX_OMGANGAR) throw new Error(`Ogiltigt antal omgångar: ${k}`);
-  return k === 0 ? 0 : 3 * k * (9 + k);
+/** Bull och bullseye i stegens 7:e omgång (regler 3.7, BESLUTAT). */
+export const BULL_POINTS = 25;
+export const BULLSEYE_POINTS = 50;
+
+/** En stegepils värde: sektion × multiplikator, bull 25, bullseye 50, miss 0 (regler 3.7). */
+export function stegeDartPoints(dart: Dart): number {
+  if (dart.section === 'miss') return 0;
+  if (dart.section === 'bull') return dart.mult === 'bull' ? BULL_POINTS : BULLSEYE_POINTS;
+  return dart.section * multValue(dart.mult);
 }
 
-/** Poäng för en avslutad stege: 0 om den misslyckades, annars stegeScore(k). */
+/**
+ * Stegens poäng hittills: summan av pilarna i de lyckade omgångarna (regler 3.7).
+ * Används för "Stanna (X p)". En påbörjad eller misslyckad omgång räknas inte.
+ */
+export function stegePoints(omgangar: readonly (readonly Dart[])[]): number {
+  const v = validateStege(omgangar);
+  let sum = 0;
+  for (let i = 0; i < v.completed; i++) for (const d of omgangar[i]!) sum += stegeDartPoints(d);
+  return sum;
+}
+
+/** Poäng för en avslutad stege: 0 om den misslyckades, annars summan av pilarna. */
 export function stegeRoundScore(omgangar: readonly (readonly Dart[])[]): number {
   const v = validateStege(omgangar);
-  return v.status === 'misslyckad' || v.status === 'ok' ? 0 : stegeScore(v.completed);
+  return v.status === 'misslyckad' || v.status === 'ok' ? 0 : stegePoints(omgangar);
 }

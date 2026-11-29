@@ -134,7 +134,7 @@ export function MatchEndScreen({
       <table className="end-table">
         <thead>
           <tr>
-            <th>Plac</th>
+            <th className="c-place">Plac</th>
             <th className="c-name">Spelare</th>
             <th className="c-num">Poäng</th>
             <th className="c-num">Snitt</th>
@@ -145,11 +145,13 @@ export function MatchEndScreen({
         <tbody>
           {rows.map(({ p, s, place }) => (
             <tr key={p.id}>
-              <td className="num">
-                {place}. {state.winners.includes(p.id) && <Crown />}
-              </td>
+              <td className="num c-place">{place}.</td>
               <td className="c-name" style={{ borderLeftColor: colors[p.id] }}>
-                <PlayerDot color={colors[p.id] ?? 'var(--pc-1)'} /> {p.name}
+                <span className="end-name">
+                  <PlayerDot color={colors[p.id] ?? 'var(--pc-1)'} />
+                  <span className="end-name-text">{p.name}</span>
+                  {state.winners.includes(p.id) && <Crown label="vinnare" />}
+                </span>
               </td>
               <td className="c-num">
                 <strong>{p.total}</strong>

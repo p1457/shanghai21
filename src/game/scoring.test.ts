@@ -1,29 +1,32 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { parseOmgangar, parseThrow } from './notation.ts';
+import { parseDart, parseOmgangar, parseThrow } from './notation.ts';
 import { evaluateRound } from './round.ts';
-import { shanghaiSection, stegeScore, validateStege } from './scoring.ts';
+import { shanghaiSection, stegeDartPoints, stegePoints, stegeRoundScore, validateStege } from './scoring.ts';
 import { perNumberTotals, sumRounds } from './stats.ts';
 import { ALL_FIELDS } from './types.ts';
 
 describe('scoring', () => {
   it.each([
-    [0, 0],
-    [1, 30],
-    [2, 66],
-    [3, 108],
-    [4, 156],
-    [5, 210],
-    [6, 270],
-    [7, 336],
-  ])('stegeScore(%i) = %i (regler 3.7)', (k, want) => {
-    expect(stegeScore(k)).toBe(want);
+    ['S20', 20],
+    ['D20', 40],
+    ['T20', 60],
+    ['M', 0],
+    ['B', 25],
+    ['BE', 50],
+  ])('stegepilen %s är värd %i (regler 3.7)', (d, want) => {
+    expect(stegeDartPoints(parseDart(d))).toBe(want);
   });
 
-  it('stegeScore avvisar ogiltigt antal omgångar', () => {
-    expect(() => stegeScore(8)).toThrow();
-    expect(() => stegeScore(-1)).toThrow();
+  it('stegens poäng är summan av pilarna i lyckade omgångar', () => {
+    expect(stegePoints(parseOmgangar('T20,D1,S18'))).toBe(80);
+    // En påbörjad omgång räknas inte i "Stanna"-värdet.
+    expect(stegePoints([...parseOmgangar('20,1,18'), [parseDart('4')]])).toBe(39);
+    expect(stegeRoundScore(parseOmgangar('20,1,18 | 4,13,6'))).toBe(62);
+    // Misslyckad förlängning: hela stegen blir 0.
+    expect(stegeRoundScore(parseOmgangar('T20,T1,T18 | 4,13,M'))).toBe(0);
   });
+
 
   it('validateStege hanterar pågående omgång och omöjlig indata', () => {
     expect(validateStege([])).toMatchObject({ status: 'ok', completed: 0 });
@@ -56,6 +59,6 @@ describe('scoring', () => {
     expect(per[20]).toEqual({ hits: 3, darts: 3 });
     expect(per[7]).toEqual({ hits: 0, darts: 3 });
     expect(per[1]).toEqual({ hits: 0, darts: 0 });
-    expect(sumRounds(rounds)).toMatchObject({ shanghais: 1, points: 200, rounds: 3 });
+    expect(sumRounds(rounds)).toMatchObject({ shanghais: 1, points: 209, rounds: 3 });
   });
 });

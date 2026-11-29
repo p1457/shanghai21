@@ -62,29 +62,49 @@ function globalDartIndex(state: MatchState, slot: number): number {
   return t.omgangar.length * 3 + slot;
 }
 
-function replaceDart(state: MatchState, slot: number, dart: Dart): MatchState {
-  const total = turnDartCount(state);
-  const g = globalDartIndex(state, slot);
-  if (g >= total) return addDart(state, dart);
-  // Hitta addDart-händelsen för pilen: turens pilar är de sista `total` addDart-händelserna.
-  let fromEnd = total - g;
-  let idx = state.events.length - 1;
-  for (; idx >= 0; idx--) {
-    if (state.events[idx]!.type === 'addDart' && --fromEnd === 0) break;
-  }
-  if (idx < 0) return { ...state, error: 'Pilen hittades inte' };
-  const rest = state.events
-    .slice(idx + 1)
-    .filter((e) => e.type === 'addDart' || e.type === 'enterStegeMode' || e.type === 'exitStegeMode');
-  let next = replay(state.setup, state.events.slice(0, idx));
-  next = addDart(next, dart);
-  for (const e of rest) {
-    if (next.error || next.finished) break;
+/**
+ * Spelar om `events` ovanpå de första `prefix` händelserna. Händelser som inte längre är
+ * giltiga (t.ex. ett fältval som pilarna inte tillåter längre) hoppas över, men allt annat
+ * behålls, även rättningar av tidigare rundor (editRound).
+ */
+function rebuild(state: MatchState, prefix: number, events: readonly MatchEvent[]): MatchState {
+  let next = replay(state.setup, state.events.slice(0, prefix));
+  for (const e of events) {
+    if (next.finished && e.type !== 'editRound') continue;
     const after = applyEvent(next, e);
-    if (after.error) break; // senare pilar som inte längre går att lägga in släpps
-    next = after;
+    if (!after.error) next = after;
   }
   return { ...next, error: null };
+}
+
+/** Index i händelseloggen för turens pil nr g (0-baserat), eller -1. */
+function dartEventIndex(state: MatchState, g: number): number {
+  const total = turnDartCount(state);
+  let fromEnd = total - g;
+  for (let idx = state.events.length - 1; idx >= 0; idx--) {
+    if (state.events[idx]!.type === 'addDart' && --fromEnd === 0) return idx;
+  }
+  return -1;
+}
+
+function replaceDart(state: MatchState, slot: number, dart: Dart): MatchState {
+  const g = globalDartIndex(state, slot);
+  if (g >= turnDartCount(state)) return addDart(state, dart);
+  const idx = dartEventIndex(state, g);
+  if (idx < 0) return { ...state, error: 'Pilen hittades inte' };
+  return rebuild(state, idx, [{ type: 'addDart', dart }, ...state.events.slice(idx + 1)]);
+}
+
+/**
+ * "‹ Ändra pilar": tar bort turens sista pil och de beslut som följde på den, men behåller
+ * rättningar av tidigare rundor som gjorts under tiden.
+ */
+function removeLastDart(state: MatchState): MatchState {
+  const total = turnDartCount(state);
+  if (total === 0) return { ...state, error: 'Ingen pil att ångra' };
+  const idx = dartEventIndex(state, total - 1);
+  if (idx < 0) return matchReducer(state, { type: 'removeLastDart' });
+  return rebuild(state, idx, state.events.slice(idx + 1).filter((e) => e.type === 'editRound'));
 }
 
 function undo(state: MatchState): MatchState {
@@ -104,7 +124,7 @@ export function gameReducer(state: MatchState, action: UiAction): MatchState {
     case 'undo':
       return undo(state);
     case 'removeLastDart':
-      return matchReducer(state, { type: 'removeLastDart' });
+      return removeLastDart(state);
   }
 }
 
@@ -147,6 +167,8 @@ export function undoLabel(state: MatchState): string | null {
   const name = idx === null || idx === undefined ? '' : (state.setup.players[idx]?.name ?? '');
   switch (last.type) {
     case 'addDart':
+      // Pilen avslutade en runda automatiskt: säg vems runda som öppnas igen.
+      if (before && roundCount(before) < roundCount(state)) return `Ångra ${genitive(name)} val (${dartLabel(last.dart)})`;
       return `Ångra ${dartLabel(last.dart)}`;
     case 'chooseField':
       if (last.field === 'stege' && before?.inputMode === 'stege') {

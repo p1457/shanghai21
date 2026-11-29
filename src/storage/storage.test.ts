@@ -220,7 +220,7 @@ describe('matcher', () => {
 });
 
 describe('statistik', () => {
-  // A: singlar (240). B: dubblar (450). C: singlar med Shanghai på 20 och misslyckad stege.
+  // A: singlar (249). B: dubblar (459). C: singlar med Shanghai på 20 och misslyckad stege.
   const planA = {};
   const planB = { mult: 'D' as const };
   const planC = { shanghaiOn: [20], stege: '20,1,18 | 5,12,3', stegeFails: true };
@@ -240,8 +240,8 @@ describe('statistik', () => {
   }
 
   it('förväntade totalpoäng stämmer med reducern', () => {
-    expect(expectedTotal(planA)).toBe(240);
-    expect(expectedTotal(planB)).toBe(450);
+    expect(expectedTotal(planA)).toBe(249);
+    expect(expectedTotal(planB)).toBe(459);
     expect(expectedTotal(planC)).toBe(210 - 20 + 170);
   });
 
@@ -256,14 +256,14 @@ describe('statistik', () => {
       versusMatches: 3, // m3 är solo
       wins: 1, // delad vinst i m2; solovinsten i m3 räknas inte
       shanghais: 0,
-      bestStege: 66,
+      bestStege: 62,
       longestStege: 6,
     });
     expect(s.winRate).toBeCloseTo(100 / 3);
-    // Totalpoäng 240, 240, 276 (210 + 66), 240.
-    expect(s.avgScore).toBeCloseTo((240 * 3 + 276) / 4);
-    expect(s.bestScore).toBe(276);
-    expect(s.avgPerRound).toBeCloseTo((240 * 3 + 276) / 84);
+    // Totalpoäng 249, 249, 272 (210 + 62), 249.
+    expect(s.avgScore).toBeCloseTo((249 * 3 + 272) / 4);
+    expect(s.bestScore).toBe(272);
+    expect(s.avgPerRound).toBeCloseTo((249 * 3 + 272) / 84);
     // Sifferrundor: 1 markering och 1 träff per 3 pilar. Stegar: 3 + 3 + 6 + 3 träffar, alla singlar.
     const marks = 80 + 15;
     const darts = 80 * 3 + 15;
@@ -271,7 +271,7 @@ describe('statistik', () => {
     expect(s.hitPercent).toBeCloseTo((marks / darts) * 100);
     expect(s.perNumber[7]).toEqual({ hitPercent: expect.closeTo(100 / 3), mpr: 1, avgScore: 7 });
     expect(Object.keys(s.perNumber)).toHaveLength(20);
-    expect(s.stege).toEqual({ attempts: 4, avgScore: (30 * 3 + 66) / 4, hitPercent: 100, mpr: 3, successRate: 100 });
+    expect(s.stege).toEqual({ attempts: 4, avgScore: (39 * 3 + 62) / 4, hitPercent: 100, mpr: 3, successRate: 100 });
   });
 
   it('räknar Shanghai, misslyckad stege och strykning', async () => {
@@ -330,9 +330,9 @@ describe('statistik', () => {
     const { a, b, c } = await seed();
     expect(await getHeadToHead(a, b)).toEqual({
       a, b, matches: 3, winsA: 0, winsB: 2, draws: 1,
-      avgScoreA: 240, avgScoreB: (450 + 240 + 450) / 3, recent: ['B', 'draw', 'B'],
+      avgScoreA: 249, avgScoreB: (459 + 249 + 459) / 3, recent: ['B', 'draw', 'B'],
     });
-    // I m4 vann B matchen, men C (360) slog A (240) i mötet dem emellan.
+    // I m4 vann B matchen, men C (360) slog A (249) i mötet dem emellan.
     expect(await getHeadToHead(c, a)).toMatchObject({ matches: 1, winsA: 1, winsB: 0, draws: 0 });
     expect(await getHeadToHead(a, a)).toMatchObject({ matches: 0, avgScoreA: null, recent: [] });
   });
@@ -341,7 +341,7 @@ describe('statistik', () => {
     const { a } = await seed();
     const p = await getProgress(a);
     expect(p.map((x) => [x.matchId, x.date, x.score])).toEqual([
-      ['m1', 100, 240], ['m2', 200, 240], ['m3', 300, 276], ['m4', 400, 240],
+      ['m1', 100, 249], ['m2', 200, 249], ['m3', 300, 272], ['m4', 400, 249],
     ]);
     expect(p[0]!.mpr).toBeCloseTo((23 * 3) / 63);
     expect(p[0]!.hitPercent).toBeCloseTo((23 / 63) * 100);

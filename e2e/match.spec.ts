@@ -43,10 +43,10 @@ test('hel match med 2 spelare från start till slut', async ({ page }) => {
     await page.getByTestId('stege-stanna').click();
   }
 
-  // Anna: 2 + (2..20) + 30 = 241, Bertil: 210 + 30 = 240.
+  // Anna: 2 + (2..20) + 39 = 250, Bertil: 210 + 39 = 249 (stegen 20+1+18).
   await expect(page.getByRole('heading', { name: 'Matchen är slut' })).toBeVisible();
   await expect(page.getByTestId('winner')).toContainText('ANNA VANN');
-  await expect(page.getByTestId('winner')).toContainText('241 p');
+  await expect(page.getByTestId('winner')).toContainText('250 p');
 
   // Ångra sista rundan på matchslut, spela den igen och avsluta.
   await page.getByRole('button', { name: '↶ Ångra sista rundan' }).click();
@@ -58,7 +58,7 @@ test('hel match med 2 spelare från start till slut', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Fortsätt match/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Statistik' }).click();
   await expect(page.locator('.kpi', { hasText: 'Matcher' })).toContainText('1');
-  await expect(page.locator('.kpi', { hasText: 'Bästa match' })).toContainText('241');
+  await expect(page.locator('.kpi', { hasText: 'Bästa match' })).toContainText('250');
 });
 
 test('stegeläge: lås, tre grannar, fortsätt, stanna', async ({ page }) => {
@@ -75,19 +75,19 @@ test('stegeläge: lås, tre grannar, fortsätt, stanna', async ({ page }) => {
   await ladderDart(page, 1, 'D');
   // Giltig start: Stege väljs automatiskt, inget fältval.
   await expect(page.getByText('Välj fält för rundan')).toHaveCount(0);
-  await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (30 p)');
+  await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (37 p)'); // T5 + S20 + D1
 
   await page.getByTestId('stege-fortsatt').click();
   await expect(page.getByText(/STEGE · omgång 2/)).toBeVisible();
   await ladderDart(page, 12);
   await ladderDart(page, 18);
   await ladderDart(page, 9);
-  await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (66 p)');
+  await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (76 p)'); // + 12 + 18 + 9
   await page.getByTestId('stege-stanna').click();
 
-  await expect(page.getByTestId('score-Cissi')).toHaveText('66');
+  await expect(page.getByTestId('score-Cissi')).toHaveText('76');
   await expect(page.getByTestId('round-title')).toHaveText('Runda 2 / 21');
-  await expect(page.getByRole('button', { name: /Stege ✓ 66/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Stege ✓ 76/ })).toBeDisabled();
 });
 
 test('stegeläge: ogiltig start ger vanligt fältval', async ({ page }) => {

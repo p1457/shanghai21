@@ -2,7 +2,7 @@ import {
   isShanghai,
   numberFieldScore,
   SHANGHAI_BONUS,
-  stegeScore,
+  stegePoints,
   type Dart,
   type Field,
   type Mult,
@@ -51,16 +51,16 @@ export function SdtSheet({
             type="button"
             className="sdt-btn"
             onClick={() => onPick(m)}
-            aria-label={ladder ? `${word} ${number}, MPR ${v}` : `${word} ${number}, ${v * number} poäng`}
+            aria-label={`${word} ${number}, ${v * number} poäng`}
             data-testid={`sdt-${m}`}
           >
             <span className="sdt-letter">{m}</span>
-            <span className="sdt-sub">{ladder ? `MPR ${v}` : `${v * number} p`}</span>
+            <span className="sdt-sub">{v * number} p</span>
           </button>
         ))}
       </div>
       {ladder ? (
-        <p className="sheet-help muted">Påverkar inte stegens poäng</p>
+        <p className="sheet-help muted">Räknas i stegen om omgången lyckas</p>
       ) : (
         isTaken && <p className="sheet-help muted">Siffran {number} är upptagen – pilen räknas ändå i rundan</p>
       )}
@@ -91,14 +91,14 @@ export function BullSheet({
       <div className="sdt-row two">
         <button type="button" className="sdt-btn" onClick={() => onPick('bull')} data-testid="bull-bull">
           <span className="sdt-letter small">Bull</span>
-          <span className="sdt-sub">yttre (25)</span>
+          <span className="sdt-sub">yttre, 25 p</span>
         </button>
         <button type="button" className="sdt-btn" onClick={() => onPick('bullseye')} data-testid="bull-bullseye">
           <span className="sdt-letter small">Bullseye</span>
-          <span className="sdt-sub">inre (50)</span>
+          <span className="sdt-sub">inre, 50 p</span>
         </button>
       </div>
-      <p className="sheet-help muted">Påverkar inte stegens poäng</p>
+      <p className="sheet-help muted">Räknas i stegen om omgången lyckas</p>
     </Sheet>
   );
 }
@@ -114,7 +114,7 @@ export function fieldOptions(darts: Throw3, legal: readonly Field[]): FieldOptio
   return legal
     .map((f) =>
       f === 'stege'
-        ? { field: f, points: stegeScore(1), shanghai: false }
+        ? { field: f, points: stegePoints([darts]), shanghai: false }
         : { field: f, points: numberFieldScore(darts, f), shanghai: isShanghai(darts, f) },
     )
     .sort((a, b) => b.points - a.points);
@@ -214,11 +214,14 @@ export function StrikeSheet({
 
 export function StayContinueSheet({
   completed,
+  points,
   onStay,
   onContinue,
   onEditDarts,
 }: {
   completed: number;
+  /** Stegens poäng hittills (summan av pilarna). */
+  points: number;
   onStay: () => void;
   onContinue: () => void;
   onEditDarts: () => void;
@@ -226,18 +229,32 @@ export function StayContinueSheet({
   const darts = completed * 3;
   return (
     <Sheet className="choice-sheet stay-sheet" modal={false} title={`✓ Stegen håller! ${darts} pilar`}>
-      <button type="button" className="big-btn primary" onClick={onStay} data-testid="stege-stanna">
-        STANNA ({stegeScore(completed)} p)
-      </button>
-      {completed < 7 && (
-        <button type="button" className="big-btn target-border" onClick={onContinue} data-testid="stege-fortsatt">
-          FORTSÄTT (+3 pilar, nästa värde {stegeScore(completed + 1)} p)
+      <div className="stay-row">
+        <button
+          type="button"
+          className="big-btn primary"
+          onClick={onStay}
+          data-testid="stege-stanna"
+        >
+          <span>STANNA</span> <small>({points} p)</small>
         </button>
-      )}
-      <p className="sheet-help muted">Missar du en pil blir stegen 0 p.</p>
-      <button type="button" className="text-btn" onClick={onEditDarts}>
-        ‹ Ändra pilar
-      </button>
+        {completed < 7 && (
+          <button
+            type="button"
+            className="big-btn target-border"
+            onClick={onContinue}
+            data-testid="stege-fortsatt"
+          >
+            <span>FORTSÄTT</span> <small>(+3 pilar, riskerar {points} p)</small>
+          </button>
+        )}
+      </div>
+      <div className="stay-foot">
+        <button type="button" className="text-btn" onClick={onEditDarts}>
+          ‹ Ändra pilar
+        </button>
+        <span className="muted">Missar du en pil blir stegen 0 p.</span>
+      </div>
     </Sheet>
   );
 }

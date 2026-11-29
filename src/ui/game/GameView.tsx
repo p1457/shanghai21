@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObjec
 import {
   currentFreeFields,
   numberFieldScore,
-  stegeScore,
+  stegePoints,
+  stegeDartPoints,
   validateStege,
   isSectionDart,
   ROUNDS_PER_PLAYER,
@@ -82,7 +83,6 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
   const [menu, setMenu] = useState<'none' | 'menu' | 'confirmAbort'>('none');
   const [protocol, setProtocol] = useState(false);
   const [editRound, setEditRound] = useState<{ p: number; r: number; error: string | null } | null>(null);
-  const [showAll, setShowAll] = useState(false);
   const timers = useRef<number[]>([]);
 
   const later = useCallback((ms: number, fn: () => void) => {
@@ -192,7 +192,7 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
   const ladderInfo = useMemo(() => {
     if (!turn) return null;
     if (turn.phase === 'throwing' && state.inputMode === 'stege') {
-      return { prev: [] as Section[], k: 1, cur: turn.darts, all: turn.darts, completed: 0 };
+      return { prev: [] as Section[], k: 1, cur: turn.darts, all: turn.darts, completed: 0, points: 0 };
     }
     if (turn.phase === 'stege') {
       const v = validateStege(turn.omgangar);
@@ -203,6 +203,7 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
         cur: turn.awaitingDecision ? [] : turn.current,
         all: [...turn.omgangar.flat(), ...turn.current],
         completed: v.completed,
+        points: stegePoints(turn.omgangar),
       };
     }
     return null;
@@ -226,7 +227,7 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
 
   const roundPoints = useMemo(() => {
     if (!turn) return 0;
-    if (turn.phase === 'stege') return stegeScore(validateStege(turn.omgangar).completed);
+    if (turn.phase === 'stege') return stegePoints(turn.omgangar);
     const ds = turn.darts;
     let best = 0;
     for (const d of ds) {
@@ -347,8 +348,6 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
   }
 
   const compactBoard = ladderMode;
-  const onlyActiveAndLeader =
-    compactBoard && state.players.length > 5 && !showAll && typeof window !== 'undefined' && window.innerHeight < 860;
 
   const roundNo = state.roundNumber;
 
@@ -375,8 +374,6 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
         onOpen={() => setProtocol(true)}
         flashId={flashId}
         newLeaderId={newLeaderId}
-        onlyActiveAndLeader={onlyActiveAndLeader}
-        onShowAll={() => setShowAll(true)}
       />
 
       {fx?.kind === 'shanghai' && (
@@ -398,8 +395,10 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
                 STEGE · omgång {ladderInfo.k} · {ladderInfo.prev.length} pilar i stegen
               </div>
               <div className="muted">
-                Värde nu {stegeScore(ladderInfo.completed)} p
-                {mode !== 'stegeAwait' && <> → lyckas: {stegeScore(Math.min(7, ladderInfo.k))} p</>}
+                Stegen nu {ladderInfo.points} p
+                {mode !== 'stegeAwait' && (
+                  <> · denna omgång +{ladderCur.reduce((n, d) => n + stegeDartPoints(d), 0)} p (räknas om den lyckas)</>
+                )}
               </div>
             </div>
             <DartSlots
@@ -464,6 +463,7 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
         {mode === 'stegeAwait' && editing === null && ladderInfo && (
           <StayContinueSheet
             completed={ladderInfo.completed}
+            points={ladderInfo.points}
             onStay={() => ev({ type: 'stegeStop' })}
             onContinue={() => ev({ type: 'stegeContinue' })}
             onEditDarts={onEditDarts}
@@ -488,7 +488,7 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
           />
         )}
 
-        {toast && (
+        {toast && !protocol && !editRound && menu === 'none' && (
           <Toast
             text={toast.text}
             onUndo={toast.undo ? onUndo : undefined}

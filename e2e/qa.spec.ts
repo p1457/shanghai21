@@ -250,9 +250,9 @@ test.describe('regler genom UI', () => {
     await page.getByTestId('choose-20').click();
     await takeFields(page, [1, 18]);
     await round(page, ['S20', 'S1', 'S18']);
-    await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (30 p)');
+    await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (39 p)');
     await page.getByTestId('stege-stanna').click();
-    await expect(page.getByTestId('score-Solo')).toHaveText(String(20 + 1 + 18 + 30));
+    await expect(page.getByTestId('score-Solo')).toHaveText(String(20 + 1 + 18 + 39));
   });
 
   test('T28 + K6: stege över wrap 5-20-1, sedan 12-5-20 med upptagen Stege', async ({ page }) => {
@@ -261,25 +261,25 @@ test.describe('regler genom UI', () => {
     await ladderDart(page, 5);
     await ladderDart(page, 20);
     await ladderDart(page, 1);
-    await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (30 p)');
+    await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (26 p)');
     await page.getByTestId('stege-stanna').click();
-    await expect(page.getByTestId('score-Solo')).toHaveText('30');
+    await expect(page.getByTestId('score-Solo')).toHaveText('26');
     // T29 i rundan efter (vanlig inmatning): 12, 5, 20 är en startstege men Stege är upptagen.
     await round(page, ['S12', 'S5', 'S20']);
     for (const f of ['12', '5', '20']) await expect(page.getByTestId(`choose-${f}`)).toBeVisible();
     await expect(page.getByTestId('choose-stege')).toHaveCount(0);
   });
 
-  test('T29: stege 12-5-20 via vanlig inmatning ger Stege som val och 30 p', async ({ page }) => {
+  test('T29: stege 12-5-20 via vanlig inmatning ger Stege som val och 59 p (D12+T5+S20)', async ({ page }) => {
     await soloMatch(page);
     await round(page, ['D12', 'T5', 'S20']);
-    await expect(page.getByTestId('choose-stege')).toContainText('30 p');
+    await expect(page.getByTestId('choose-stege')).toContainText('59 p');
     await page.getByTestId('choose-stege').click();
     await page.getByTestId('stege-stanna').click();
-    expect(await sbRow(page, 'Solo')).toEqual(['30', '30,0', '6,00', '100 %']);
+    expect(await sbRow(page, 'Solo')).toEqual(['59', '59,0', '6,00', '100 %']);
   });
 
-  test('T38: förlängning åt båda hållen i valfri ordning (13, 5, 4) ger 66', async ({ page }) => {
+  test('T38: förlängning åt båda hållen i valfri ordning (13, 5, 4) ger 61', async ({ page }) => {
     await soloMatch(page);
     await page.getByRole('button', { name: 'STEGE' }).click();
     await ladderDart(page, 1);
@@ -289,19 +289,19 @@ test.describe('regler genom UI', () => {
     await ladderDart(page, 13);
     await ladderDart(page, 5);
     await ladderDart(page, 4);
-    await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (66 p)');
+    await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (61 p)');
     await page.getByTestId('stege-stanna').click();
-    await expect(page.getByTestId('score-Solo')).toHaveText('66');
+    await expect(page.getByTestId('score-Solo')).toHaveText('61');
   });
 
-  test('T39: förlängning över wrap (9,12,5 | 1,20,18) ger 66', async ({ page }) => {
+  test('T39: förlängning över wrap (9,12,5 | 1,20,18) ger 65', async ({ page }) => {
     await soloMatch(page);
     await page.getByRole('button', { name: 'STEGE' }).click();
     for (const s of [9, 12, 5]) await ladderDart(page, s);
     await page.getByTestId('stege-fortsatt').click();
     for (const s of [1, 20, 18]) await ladderDart(page, s);
     await page.getByTestId('stege-stanna').click();
-    await expect(page.getByTestId('score-Solo')).toHaveText('66');
+    await expect(page.getByTestId('score-Solo')).toHaveText('65');
   });
 
   test('T45: förlängning med lucka ger 0 och förbrukar stegen', async ({ page }) => {
@@ -331,22 +331,22 @@ test.describe('regler genom UI', () => {
     expect(await sbRow(page, 'Solo')).toEqual(['0', '0,0', '2,00', '67 %']);
   });
 
-  test('T65b: stege med D/T ger 30 p men MPR 6,00', async ({ page }) => {
+  test('T65b: stege med D/T ger 80 p och MPR 6,00', async ({ page }) => {
     await soloMatch(page);
     await page.getByRole('button', { name: 'STEGE' }).click();
     await ladderDart(page, 20, 'T');
     await ladderDart(page, 1, 'D');
     await ladderDart(page, 18, 'S');
     await page.getByTestId('stege-stanna').click();
-    expect(await sbRow(page, 'Solo')).toEqual(['30', '30,0', '6,00', '100 %']);
+    expect(await sbRow(page, 'Solo')).toEqual(['80', '80,0', '6,00', '100 %']);
   });
 
-  test('T51/T53: full stege med bull i omgång 7 ger 336', async ({ page }) => {
+  test('T51/T53: full stege med bull i omgång 7 ger 235', async ({ page }) => {
     test.setTimeout(90_000);
     await soloMatch(page);
     await page.getByRole('button', { name: 'STEGE' }).click();
     const omg = [[20, 1, 18], [4, 13, 6], [10, 15, 2], [17, 3, 19], [7, 16, 8], [11, 14, 5]];
-    const values = [30, 66, 108, 156, 210, 270];
+    const values = [39, 62, 89, 128, 159, 189];
     for (let i = 0; i < omg.length; i++) {
       for (const s of omg[i]!) await ladderDart(page, s);
       await expect(page.getByTestId('stege-stanna')).toHaveText(`STANNA (${values[i]} p)`);
@@ -356,12 +356,12 @@ test.describe('regler genom UI', () => {
     await page.getByTestId('ladder-bull').click();
     await page.getByTestId('bull-bull').click();
     await ladderDart(page, 9);
-    await expect(page.getByTestId('score-Solo')).toHaveText('336');
+    await expect(page.getByTestId('score-Solo')).toHaveText('235') // 1+…+20 + bull 25;
     // T68: 21 markeringar på 21 pilar.
-    expect(await sbRow(page, 'Solo')).toEqual(['336', '336,0', '3,00', '100 %']);
+    expect(await sbRow(page, 'Solo')).toEqual(['235', '235,0', '3,00', '100 %']);
   });
 
-  test('T69: MPR räknas per 3 pilar över rundor (3,25 / 92 % / 94,0)', async ({ page }) => {
+  test('T69: MPR räknas per 3 pilar över rundor (3,25 / 92 % / 83,0)', async ({ page }) => {
     await soloMatch(page);
     await round(page, ['S20', 'T20', 'S5']);
     await page.getByTestId('choose-20').click();
@@ -373,7 +373,7 @@ test.describe('regler genom UI', () => {
     await page.getByTestId('stege-fortsatt').click();
     for (const s of [15, 2, 17]) await ladderDart(page, s);
     await page.getByTestId('stege-stanna').click();
-    expect(await sbRow(page, 'Solo')).toEqual(['188', '94,0', '3,25', '92 %']);
+    expect(await sbRow(page, 'Solo')).toEqual(['166', '83,0', '3,25', '92 %']); // 80 + (23 + 29 + 34)
   });
 
   test('T24/K8: sista fältet Stege utan startstege stryks automatiskt', async ({ page }) => {
@@ -444,14 +444,14 @@ test.describe('regler genom UI, stege omgång 7 och kantfall', () => {
     await page.getByTestId('stege-fortsatt').click();
     for (const s of [5, 12, 9]) await ladderDart(page, s);
     await page.getByTestId('stege-stanna').click();
-    await expect(page.getByTestId('score-Solo')).toHaveText('66');
+    await expect(page.getByTestId('score-Solo')).toHaveText('123');
     // T40/T65b-liknande: 3+2+... markeringar: T20 D1 S18 = 6, sedan 3 singlar = 3 → 9 × 3 / 6 = 4,50.
-    expect(await sbRow(page, 'Solo')).toEqual(['66', '66,0', '4,50', '100 %']);
+    expect(await sbRow(page, 'Solo')).toEqual(['123', '123,0', '4,50', '100 %']); // 60+1+36 + 5+12+9
   });
 
   // BUGG: replaceDart spelar inte om chooseField('stege'). Rättar man en pil på Stanna/Fortsätt-
   // arket efter att Stege valts i fältvalet hamnar man i fältvalet igen i stället för på arket.
-  test.fail('rätta pil på Stanna/Fortsätt efter att Stege valts i fältvalet', async ({ page }) => {
+  test('rätta pil på Stanna/Fortsätt efter att Stege valts i fältvalet', async ({ page }) => {
     await soloMatch(page);
     await round(page, ['T20', 'S1', 'D18']);
     await page.getByTestId('choose-stege').click();
@@ -469,7 +469,7 @@ test.describe('regler genom UI, stege omgång 7 och kantfall', () => {
     for (const s of [20, 1, 18]) await ladderDart(page, s);
     await page.getByTestId('stege-fortsatt').click();
     await page.getByTestId('stege-avbryt').click();
-    await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (30 p)');
+    await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (39 p)');
   });
 
   test('K16: rätta en pil mitt i en förlängning via pilplatsen', async ({ page }) => {
@@ -484,7 +484,7 @@ test.describe('regler genom UI, stege omgång 7 och kantfall', () => {
     await expect(page.getByTestId('ladder-status')).toContainText('Möjlig: ja');
     await ladderDart(page, 13);
     await ladderDart(page, 6);
-    await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (66 p)');
+    await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (62 p)');
   });
 });
 
@@ -505,7 +505,7 @@ test.describe('robusthet', () => {
     await expect(page.getByTestId('slot-1')).toContainText('St T4');
     await ladderDart(page, 13);
     await ladderDart(page, 6);
-    await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (66 p)');
+    await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (70 p)');
   });
 
   test('ångra över flera turbyten med 3 spelare', async ({ page }) => {
@@ -528,8 +528,8 @@ test.describe('robusthet', () => {
     await expect(page.getByTestId('choose-3')).toBeVisible();
     await expect(page.getByTestId('score-Bert')).toHaveText('0');
     for (let i = 0; i < 3; i++) await page.getByTestId('undo').click();
-    // Annas auto-val ångras genom att hennes tredje pil tas bort.
-    await expect(page.getByTestId('undo')).toHaveAccessibleName('Ångra Miss');
+    // Annas auto-val ångras genom att hennes tredje pil tas bort (B13: etiketten säger vems runda).
+    await expect(page.getByTestId('undo')).toHaveAccessibleName('Ångra Annas val (Miss)');
     await page.getByTestId('undo').click();
     await expectActive(page, 'Anna');
     await expect(page.getByTestId('score-Anna')).toHaveText('0');
@@ -552,7 +552,7 @@ test.describe('robusthet', () => {
 
   // BUGG: replaceDart spelar bara om addDart/enter/exitStegeMode efter den rättade pilen.
   // En rättning av en tidigare runda (editRound) som gjorts mitt i turen tappas tyst.
-  test.fail('rättad tidigare runda överlever att man rättar en pil i pågående tur', async ({ page }) => {
+  test('rättad tidigare runda överlever att man rättar en pil i pågående tur', async ({ page }) => {
     await soloMatch(page);
     await round(page, ['S20', 'M', 'M']);
     await dart(page, 'S5');
@@ -572,7 +572,7 @@ test.describe('robusthet', () => {
 
   // BUGG (samma orsak, andra vägen): "‹ Ändra pilar" (removeLastDart) tar bort allt efter sista pilen,
   // så en rättning av en annan spelares runda som gjorts på fältvalsarket försvinner.
-  test.fail('rättning av annan spelares runda överlever "‹ Ändra pilar"', async ({ page }) => {
+  test('rättning av annan spelares runda överlever "‹ Ändra pilar"', async ({ page }) => {
     await freshStart(page);
     await addPlayers(page, ['Anna', 'Bert']);
     await startMatch(page, ['Anna', 'Bert']);
@@ -646,14 +646,19 @@ test.describe('robusthet', () => {
     await expectMatches(page, 'Solo', 1);
   });
 
-  // A15: i en match med 1 spelare räknas spelaren som vinnare i statistiken.
-  // BUGG: summarize() räknar bara vinster i matcher med minst 2 spelare.
-  test.fail('A15: enspelarmatch ger 1 vinst i statistiken', async ({ page }) => {
+  // A15 (beslut 2026-11-29): en enspelarmatch ger ingen vinst i statistiken, men räknas
+  // i matcher, snittpoäng och träff%.
+  test('A15: enspelarmatch ger 0 vinster men räknas i matcher, snitt och träff%', async ({ page }) => {
     await finishSoloViaImport(page);
     await page.getByRole('button', { name: 'Till start' }).click();
     await page.getByRole('button', { name: 'Statistik' }).click();
-    await shot(page, 'bug-a15-wins');
-    await expect(page.locator('.kpi', { hasText: 'Vinster' }).locator('.kpi-value')).toHaveText(/^1\b/);
+    await shot(page, 'a15-solo-stats');
+    const kpi = (label: string) => page.locator('.kpi', { hasText: label }).locator('.kpi-value');
+    await expect(kpi('Vinster')).toHaveText(/^0 /);
+    await expect(kpi('Matcher')).toHaveText('1');
+    await expect(kpi('Snittpoäng')).toHaveText('210');
+    // 20 träffar av 63 pilar.
+    await expect(kpi('Träff %')).toHaveText('31,7 %');
   });
 
   test('export och import tur och retur bevarar data', async ({ page }) => {
@@ -745,14 +750,28 @@ async function expectMatches(page: Page, name: string, n: number) {
 // ---------------------------------------------------------------------------
 
 test.describe('layout', () => {
-  /** Avstånd i px som sista raden i resultattavlan överlappar rundinfon (<= 0 = inget överlapp). */
-  async function scoreboardOverlap(page: Page): Promise<number> {
+  /**
+   * Beslut (B1): resultattavlan visar högst 5 spelarrader och scrollar så att den aktiva
+   * spelaren syns med två grannar ovanför och två under (vid kanterna de fem närmaste).
+   */
+  async function boardCheck(page: Page) {
     return page.evaluate(() => {
-      const rows = document.querySelectorAll('.sb-row');
-      const last = rows[rows.length - 1]!.getBoundingClientRect();
+      const scroll = document.querySelector('[data-testid="scoreboard-scroll"]')!.getBoundingClientRect();
+      const head = document.querySelector('.scoreboard thead th')!.getBoundingClientRect(); // sticky rubrikrad
       const info = document.querySelector('.round-info')!.getBoundingClientRect();
-      return Math.round(last.bottom - info.top);
+      const rows = Array.from(document.querySelectorAll('.sb-row'));
+      const visible = rows
+        .map((r, i) => ({ i, b: r.getBoundingClientRect() }))
+        .filter(({ b }) => b.top >= head.bottom - 1 && b.bottom <= scroll.bottom + 1)
+        .map(({ i }) => i);
+      const active = rows.findIndex((r) => r.getAttribute('aria-current') === 'true');
+      return { overlap: Math.round(scroll.bottom - info.top), visible, active, n: rows.length };
     });
+  }
+
+  function expectedWindow(active: number, n: number): number[] {
+    const first = Math.max(0, Math.min(active - 2, n - 5));
+    return [first, first + 1, first + 2, first + 3, first + 4];
   }
 
   async function eightPlayerGame(page: Page) {
@@ -762,24 +781,34 @@ test.describe('layout', () => {
     await continueMatch(page);
   }
 
-  test('8 spelare ryms utan överlapp i 412x915', async ({ page }) => {
-    await eightPlayerGame(page);
-    expect(await scoreboardOverlap(page)).toBeLessThanOrEqual(4);
-  });
-
-  // BUGG: vid lägre höjd (S25 i Chrome-fliken ca 412x800, eller 360x800) krymper inte
-  // sifferrutnätet, och rundinfon ("Mål: 1 … Runda: 0 p") ritas ovanpå sista spelarraden.
-  for (const [w, h] of [[412, 800], [360, 800]] as const) {
-    test.fail(`8 spelare: sista raden i resultattavlan täcks inte i ${w}x${h}`, async ({ page }) => {
+  for (const [w, h] of [[412, 915], [412, 800], [360, 800]] as const) {
+    test(`8 spelare i ${w}x${h}: ingen överlappning, aktiv spelare syns med grannar`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await eightPlayerGame(page);
-      await shot(page, `bug-8p-overlap-${w}x${h}`);
-      expect(await scoreboardOverlap(page)).toBeLessThanOrEqual(0);
+      await shot(page, `layout-8p-${w}x${h}`);
+      // Spela fram turen till spelare 1..8 och kontrollera fönstret varje gång.
+      for (let k = 0; k < 8; k++) {
+        await expect(page.locator('tr[aria-current="true"]')).toContainText(NAMES8[k]!);
+        await expect
+          .poll(async () => {
+            const c = await boardCheck(page);
+            return { overlap: c.overlap <= 0, visible: c.visible };
+          })
+          .toEqual({ overlap: true, visible: expectedWindow(k, 8) });
+        if (k < 7) await round(page, [`S1`, 'M', 'M']);
+      }
+      // Fler spelare nedanför/ovanför visas diskret.
+      await expect(page.getByTestId('sb-more-above')).toBeVisible();
+      // Manuell scroll fungerar, och vid turbyte centreras den aktiva igen.
+      await page.getByTestId('scoreboard-scroll').evaluate((el) => el.scrollTo({ top: 0 }));
+      await expect.poll(async () => (await boardCheck(page)).visible).toEqual([0, 1, 2, 3, 4]);
+      await round(page, ['S1', 'M', 'M']); // Hampus klar → Anna (runda 2)
+      await expect.poll(async () => (await boardCheck(page)).visible).toEqual(expectedWindow(0, 8));
     });
   }
 
   // BUGG: spelarchipsen i Statistik krymper i stället för att scrolla i sidled, så namnen klipps.
-  test.fail('Statistik: spelarchipsen visar hela namnet', async ({ page }) => {
+  test('Statistik: spelarchipsen visar hela namnet', async ({ page }) => {
     const ps = profiles(NAMES8);
     await importBackup(page, backup({ players: ps, matches: history(ps, 6) }));
     await page.getByRole('button', { name: 'Statistik' }).click();
@@ -792,7 +821,7 @@ test.describe('layout', () => {
   });
 
   // BUGG: dnd-kit:s standardtexter för skärmläsare är på engelska och läser upp id:n (uuid).
-  test.fail('Matchstart: skärmläsartexter för dragningen är på svenska', async ({ page }) => {
+  test('Matchstart: skärmläsartexter för dragningen är på svenska', async ({ page }) => {
     await freshStart(page);
     await addPlayers(page, ['Anna', 'Bert']);
     await page.getByRole('button', { name: '+ Ny match' }).click();

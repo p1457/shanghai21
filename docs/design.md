@@ -538,6 +538,8 @@ Bredd: 412 − 2 × 8 = 396 px. Sifferknapparna blir (396 − 4 × 6) / 5 = 74,4
 
 ### 3.3 Resultattavlan
 
+> **Beslut 2026-11-29 (ersätter kravet att alla 8 rader syns samtidigt):** Resultattavlan visar högst **5 spelarrader** och har en fast höjd. Vid fler än 5 spelare går den att scrolla. Vid varje turbyte scrollar den automatiskt så att den aktiva spelaren syns med 2 spelare ovanför och 2 under. Vid kanterna, alltså första och sista spelarna, visas de 5 närmaste. Scrollningen är mjuk, men vid `prefers-reduced-motion` eller när Effekter är av sker den direkt. Man kan scrolla manuellt, och vid nästa turbyte centreras den aktiva spelaren igen. En tonad kant med ▲ eller ▼ visar att det finns fler spelare ovanför eller under. Rubrikraden ligger kvar. Sifferrutnätet och stegetavlan behåller sin storlek. Om höjden ändå inte räcker krymper sifferrutnätet ned mot 48 px per rad, så att inget överlappar. Regeln i 3.9 att "bara den aktiva spelaren och ledaren" visas i stegeläget utgår.
+
 - Kolumnerna i px: markör 16, färgkant och prick 16, namn flex (minst 96, ellipsis), Poäng 52, Snitt 52, MPR 44, Träff% 52. Samtliga tal är högerjusterade.
 - **Aktiv spelare** visas med fyra oberoende signaler: ▶ i första kolumnen, namnet i fetstil (800), en ram på 2 px i `--c-green-bright` och bakgrunden `--c-surface-2`. Den aktiva raden läses också upp via `aria-current="true"`.
 - **Ledare** får en krona-ikon på 14 px efter namnet. Vid lika poäng får alla ledare kronan. Före första avslutade rundan visas ingen ledare.
@@ -552,7 +554,7 @@ Bredd: 412 − 2 × 8 = 396 px. Sifferknapparna blir (396 − 4 × 6) / 5 = 74,4
 ### 3.4 Rundinfo
 
 - **Mål**: den lägsta lediga siffran visas som en bricka med ram i `--c-target` och texten "Mål: 7". Sifferknappen för målet får samma ram plus etiketten "MÅL" i 10 px versaler. Målet är bara ett förslag och påverkar inte poängen. När alla siffror är tagna och bara Stege återstår visas "Mål: Stege".
-- **Pilplatser**: tre rutor på 1/3 av bredden vardera. De visar platsnummer och värde, till exempel "T20", "S1", "Miss" eller "St D18" för en stegpil, där multiplikatorn bara gäller MPR. Under varje ruta står poängen för pilen i muted text, om det finns plats.
+- **Pilplatser**: tre rutor på 1/3 av bredden vardera. De visar platsnummer och värde, till exempel "T20", "S1", "Miss" eller "St D18" för en stegpil. Multiplikatorn räknas i stegens poäng och i MPR. Under varje ruta står poängen för pilen i muted text, om det finns plats.
   - Nästa tomma ruta har ram och en blinkande markör. Vid reduced motion är markören fast.
   - **Rätta**: ett tryck på en ifylld ruta markerar den med "Ändrar pil 2" och danger-ram. Nästa inmatning ersätter den pilen, och sedan fortsätter inmatningen på nästa tomma ruta.
 - **Runda: 61 p** visar rundans preliminära summa för den siffra som ger mest bland de lediga, eller summan av alla träffar om inget är bestämt. Den är bara informativ.
@@ -597,7 +599,7 @@ Bredd: 412 − 2 × 8 = 396 px. Sifferknapparna blir (396 − 4 × 6) / 5 = 74,4
 - **Stege** är en växlingsknapp med `aria-pressed`.
   - Oaktiverad: kontur.
   - **Låst**: fylld med `--c-danger-fill`, kant i `--c-red-bright`, låsikon och texten "STEGE · LÅST". Knappen ser intryckt ut, med inset-skugga och 2 px lägre innehåll.
-  - När stegen redan är använd eller struken är knappen inaktiv och visar "Stege ✓ 66" eller "Stege ✗".
+  - När stegen redan är använd eller struken är knappen inaktiv och visar "Stege ✓ 62" eller "Stege ✗".
 
 ### 3.7 Fältval efter rundan
 
@@ -620,7 +622,7 @@ Efter tre pilar räknar spellogiken ut vilka fält som är **möjliga**:
 │ │ 20      120 p  ★ SHANGHAI +50 = 170 p  │ │ 64  bäst först, guldbricka
 │ └────────────────────────────────────────┘ │
 │ ┌────────────────────────────────────────┐ │
-│ │ Stege    30 p  (kan förlängas)         │ │ 64  bara om grannar
+│ │ Stege    39 p  (kan förlängas)         │ │ 64  bara om grannar
 │ └────────────────────────────────────────┘ │
 │ ┌────────────────────────────────────────┐ │
 │ │ 1        1 p                           │ │ 64
@@ -658,7 +660,7 @@ Om ingen pil träffade ett ledigt fält, och pilarna inte bildar en stege, visas
 #### Två vägar in
 
 1. **Låsa Stege först eller mitt i rundan.** Ett tryck på STEGE låser knappen, och inmatningsytan byts mot tavlan. Pilar som redan är inmatade med S/D/T i rundan behålls och visas på tavlan.
-2. **Upptäckas i efterhand.** Spelaren kastar och matar in som vanligt med S/D/T. Om de tre pilarna är grannar finns "Stege 30 p" med i Fältval (3.7). Väljer man den öppnas Stanna/Fortsätt-arket, och "Fortsätt" byter till tavlan.
+2. **Upptäckas i efterhand.** Spelaren kastar och matar in som vanligt med S/D/T. Om de tre pilarna är grannar finns "Stege 39 p" (summan av pilarna) med i Fältval (3.7). Väljer man den öppnas Stanna/Fortsätt-arket, och "Fortsätt" byter till tavlan.
 
 #### Skiss: tavlan
 
@@ -667,7 +669,7 @@ Rutnät och rundinfo ersätts av tavlan. Resultattavlan ligger kvar men krymps t
 ```
 ├────────────────────────────────────────────┤
 │ STEGE · omgång 2 · 3 pilar i stegen        │ 20
-│ Värde nu 30 p → lyckas: 66 p               │ 20
+│ Stegen nu 39 p · denna omgång +10 p        │ 20
 │ [ St T6 ] [ St S4 ] [  ·  ]                │ 32  omgångens pilplatser
 │                                            │
 │                 20                         │
@@ -717,7 +719,7 @@ Höjden blir 48 + 20 + 8 × 24 (rader och rubrik) + 72 + 380 + 20 + 64 + mellanr
 - "Möjlig förlängning" räknas om efter varje pil. En sektor markeras om den kan ingå i någon giltig fortsättning av omgången.
   - Vid omgång 1 och första pilen är alla sektorer möjliga. Därefter gäller sektorer inom 2 steg från redan inmatade pilar.
   - Vid förlängning är möjliga sektorer de som ligger inom (3 − antal inmatade i omgången) steg från bågens båda ändar.
-- **Ett tryck på en sektor öppnar samma S/D/T-ark som vid vanlig inmatning** (3.5). Arket täcker tavlans nedre del ovanför nedre raden, och tavlans övre halva syns fortfarande. Rubriken är "Stegpil 2 av 3: 18". Knapparna visar "S", "D" och "T" med underraden "MPR 1/2/3" i stället för poäng, eftersom multiplikatorn **bara används i MPR-statistiken** och inte påverkar stegens poäng. Arket har en fast hjälprad: "Påverkar inte stegens poäng". En stegpil kräver alltså två tryck, precis som en vanlig pil.
+- **Ett tryck på en sektor öppnar samma S/D/T-ark som vid vanlig inmatning** (3.5). Arket täcker tavlans nedre del ovanför nedre raden, och tavlans övre halva syns fortfarande. Rubriken är "Stegpil 2 av 3: 18". Knapparna visar "S", "D" och "T" med pilens poäng på underraden, eftersom multiplikatorn räknas både i stegens poäng och i MPR (ändrat 2026-11-29). Arket har en fast hjälprad: "Räknas i stegen om omgången lyckas". En stegpil kräver alltså två tryck, precis som en vanlig pil.
 - **Bull i mitten.** Ett tryck på bull öppnar ett ark med två knappar, **[ Bull ]** och **[ Bullseye ]**, i samma storlek som S/D/T-knapparna. Underraderna är "yttre (25)" respektive "inre (50)".
   - **Bull får bara väljas i omgång 7.** I omgång 1–6 är bullytan visuellt inaktiv: neutral fyllnad, etiketten "BULL" och underraden "omg. 7". Ett tryck visar hjälptexten "Bull räknas bara i 7:e omgången. Tryck MISS om pilen hamnade där." och registrerar ingenting. Pilen matas in med MISS.
   - I omgång 7 är bull aktiv med en streckad ram i `--c-target` och kan väljas.
@@ -732,21 +734,22 @@ Höjden blir 48 + 20 + 8 × 24 (rader och rubrik) + 72 + 380 + 20 + 64 + mellanr
 ├────────────────────────────────────────────┤
 │ ✓ Stegen håller! 6 pilar                   │
 │ ┌────────────────────────────────────────┐ │
-│ │        STANNA  (66 p)                  │ │ 72  primär (grön)
+│ │        STANNA  (62 p)                  │ │ 72  primär (grön)
 │ └────────────────────────────────────────┘ │
 │ ┌────────────────────────────────────────┐ │
-│ │  FORTSÄTT  (+3 pilar, nästa värde      │ │ 72  sekundär, kant i target
-│ │            108 p)                      │ │
+│ │  FORTSÄTT  (+3 pilar, riskerar 62 p)   │ │ 72  sekundär, kant i target
+│ │                                        │ │
 │ └────────────────────────────────────────┘ │
 │ Missar du en pil blir stegen 0 p.          │ 20  muted
 │ [ ‹ Ändra pilar ]                          │ 48
 ├────────────────────────────────────────────┤
 ```
 
-   Värdena efter omgång k beräknas som 3k × (9 + k): 30, 66, 108, 156, 210, 270, 336.
-   - "Stanna (X p)" visar värdet för den omgång som just är klar.
-   - "Fortsätt (+3 pilar, nästa värde Y p)" visar värdet för omgång k + 1.
-   - Efter omgång 7 (21 pilar) visas bara "Klart! 336 p" och arket stängs automatiskt. Turen går då vidare.
+   **Ändrat 2026-11-29:** stegens poäng är summan av pilarnas värde inklusive S/D/T. Bull ger 25 och bullseye 50. Se regler.md 3.7.
+   - "Stanna (X p)" visar summan av de lyckade omgångarnas pilar.
+   - "Fortsätt (+3 pilar, riskerar X p)": nästa värde går inte att förutse, och misslyckas omgången blir stegen 0.
+   - I appen ligger Stanna och Fortsätt bredvid varandra i en rad under tavlan, så att tavlan behåller sin storlek (QA B8).
+   - Efter omgång 7 (21 pilar) visas bara "Klart! X p" och arket stängs automatiskt. Turen går då vidare.
    - Stanna sparar stegen och ger nästa spelare turen, med en toast och Ångra.
    - Fortsätt nollställer omgångens pilplatser, så att tavlan visar en ny omgång. Det räknas inte som ny runda i spelet.
 
@@ -761,8 +764,8 @@ Höjden blir 48 + 20 + 8 × 24 (rader och rubrik) + 72 + 380 + 20 + 64 + mellanr
 - **Mitt i en förlängningsomgång**: Avbryt är inaktiv och visar etiketten "Avbryt (kastat)", eftersom pilarna redan är kastade. Felinmatningar rättas med Ångra eller genom att trycka på en pilplats.
 
 #### Stegens status i spelvyn
-- I fältremsan och protokollet räknas Stege som fält nummer 21, "St". Fältet visas som ledigt, "St ✓ 66" när det är använt eller "St ✗" när det är struket.
-- **MPR för stegpilar** räknas med den registrerade multiplikatoren: S ger 1 markering, D ger 2 och T ger 3. Detta är beslutat. Bull och Bullseye: se F1. Multiplikatorn påverkar aldrig stegens poäng.
+- I fältremsan och protokollet räknas Stege som fält nummer 21, "St". Fältet visas som ledigt, "St ✓ 62" när det är använt eller "St ✗" när det är struket.
+- **MPR för stegpilar** räknas med den registrerade multiplikatoren: S ger 1 markering, D ger 2 och T ger 3. Detta är beslutat. Bull och Bullseye: se F1. Multiplikatorn ingår också i stegens poäng (ändrat 2026-11-29).
 - **Träff% för stegpilar**: en pil som ingår i en giltig stege räknas som träff. Vid en misslyckad förlängning räknas omgångens pilar som missar. Se F1.
 
 ---

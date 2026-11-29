@@ -21,9 +21,9 @@ Källa: `docs/krav.md` (beslut från användaren). Det här dokumentet är norma
 En pil är något av följande:
 - `(s, m)`, där sektionen `s ∈ {1..20}` och multiplikatorn `m ∈ {S, D, T}` med värdet S=1, D=2, T=3.
 - `M` (Miss). Bull och bullseye i en vanlig runda matas in som `M` och räknas som Miss.
-- `B` (Bull). Finns bara i stegeläge och har effekt bara i stegens 7:e omgång (avsnitt 3.5). Enkel bull och bullseye ger samma poäng i stegen, men 1 resp. 2 markeringar i MPR (BESLUTAT, A4/A8). I omgång 1–6 behandlas `B` som en ogiltig pil, på samma sätt som `M`.
+- `B` (Bull). Finns bara i stegeläge och har effekt bara i stegens 7:e omgång (avsnitt 3.5). I stegen ger enkel bull 25 poäng och bullseye 50 (BESLUTAT 2026-11-29), och 1 resp. 2 markeringar i MPR (BESLUTAT, A4/A8). `BE` betecknar bullseye. I omgång 1–6 behandlas `B` som en ogiltig pil, på samma sätt som `M`.
 
-Notation i dokumentet: `S20`, `D5`, `T19`, `M`, `B`. I stegeläge kan sektionen skrivas utan multiplikator, t.ex. `20`. Multiplikatorn spelar ingen roll för stegen.
+Notation i dokumentet: `S20`, `D5`, `T19`, `M`, `B`, `BE`. En sektion utan multiplikator, t.ex. `20`, betyder singel (`S20`). Multiplikatorn påverkar inte om stegen är giltig, men den påverkar stegens poäng (3.7).
 
 ### 1.4 Tavlans ordning
 Cirkulär lista med index 0–19:
@@ -77,7 +77,7 @@ Lagliga = H ∪ L
 ## 3. Stege
 
 ### 3.1 Översikt
-Stegen byggs upp i omgångar om 3 pilar. Efter varje lyckad omgång 1–6 väljer spelaren **stanna** eller **fortsätta**. En misslyckad omgång ger stegen 0 poäng, och fältet förbrukas. S/D/T påverkar inte stegen.
+Stegen byggs upp i omgångar om 3 pilar. Efter varje lyckad omgång 1–6 väljer spelaren **stanna** eller **fortsätta**. En misslyckad omgång ger stegen 0 poäng, och fältet förbrukas. S/D/T påverkar inte om stegen är giltig, men väl dess poäng.
 
 Låt `A_k` vara stegens mängd sektioner efter k lyckade omgångar. Låt `N_k` vara mängden sektioner (och eventuellt `B`) i omgång k.
 
@@ -108,27 +108,23 @@ Låt `R = {alla 20 sektioner} \ A_6`, där |R| = 2. Omgång 7 är giltig om och 
 Om en omgång k ≥ 2 är ogiltig får fältet Stege 0 poäng. Det gäller oavsett tidigare lyckade omgångar, och rundan tar slut. Är omgång 1 ogiltig finns ingen stege att välja, och avsnitt 2.3 gäller.
 
 ### 3.7 Poäng
-Om spelaren stannar efter k lyckade omgångar (eller fullbordar k = 7) blir poängen:
+**Ändrat 2026-11-29 (BESLUTAT):** Stegens poäng är summan av pilarnas värde, med S/D/T inräknat. Det tidigare systemet med 10 poäng per träff som ökade per omgång (30/66/108 … 336) utgår.
 
 ```
-pilar  = 3k
-poäng  = pilar × (10 + k − 1) = 3k × (9 + k)
+värde(Sn) = n,  värde(Dn) = 2n,  värde(Tn) = 3n
+värde(B)  = 25 (enkel bull, bara omgång 7)
+värde(BE) = 50 (bullseye, bara omgång 7)
+poäng     = Σ värde(p) för alla pilar p i de k lyckade omgångarna
 ```
 
-| k (omgångar) | pilar | värde per pil | poäng |
-|---|---|---|---|
-| 1 | 3 | 10 | 30 |
-| 2 | 6 | 11 | 66 |
-| 3 | 9 | 12 | 108 |
-| 4 | 12 | 13 | 156 |
-| 5 | 15 | 14 | 210 |
-| 6 | 18 | 15 | 270 |
-| 7 | 21 | 16 | 336 |
+- Stannar spelaren efter k lyckade omgångar, eller fullbordar k = 7, blir poängen summan av de 3k pilarnas värde.
+- Misslyckas en förlängning blir stegen 0 (3.6), och allt som samlats ihop går förlorat.
+- Värdet att stanna på efter en omgång är alltså känt ("Stanna (X p)"). Nästa omgångs värde är inte förutbestämt.
 
-Alla träffar får värdet från den senaste omgången.
+Exempel: `20,1,18` ger 39. `T20,D1,S18` ger 60 + 2 + 18 = 80. `20,1,18 | 4,13,6` ger 39 + 23 = 62. En full stege med enbart singlar och enkel bull ger 1 + 2 + … + 20 + 25 = 235. Med bullseye blir det 260.
 
 ### 3.8 Stegeläge och inmatning (regelmässiga konsekvenser)
-- Pilar som matas in i stegeläget har en multiplikator (S/D/T) för statistikens skull. Den påverkar inte stegens poäng.
+- Pilar som matas in i stegeläget har en multiplikator (S/D/T). Den används i MPR och i stegens poäng (3.7).
 - På tavlan i stegeläge finns bull som en egen yta, skild från Miss (ANTAGET A8).
 
 ---
@@ -137,7 +133,7 @@ Alla träffar får värdet från den senaste omgången.
 
 ### 4.1 Markeringar och träffar per pil
 - **Vanlig runda:** en pil är en **träff** om dess sektion är lika med det valda siffrefältet. Den ger då `m` markeringar (S=1, D=2, T=3). Övriga pilar, inklusive `M` och bull, är missar med 0 markeringar (ANTAGET A6). En struken runda ger 0 träffar och 0 markeringar.
-- **Stegerunda:** varje pil i en lyckad omgång är en träff och ger markeringar efter sin multiplikator, S=1, D=2, T=3 (BESLUTAT 2026-11-29). Multiplikatorn påverkar inte stegens poäng. Pilarna i en misslyckad omgång är missar med 0 markeringar, men de räknas som kastade pilar (ANTAGET A4, A7). Träffarna från tidigare lyckade omgångar behålls i statistiken även om stegen får 0 poäng (ANTAGET A7).
+- **Stegerunda:** varje pil i en lyckad omgång är en träff och ger markeringar efter sin multiplikator, S=1, D=2, T=3 (BESLUTAT 2026-11-29). Multiplikatorn ingår också i stegens poäng (3.7). Pilarna i en misslyckad omgång är missar med 0 markeringar, men de räknas som kastade pilar (ANTAGET A4, A7). Träffarna från tidigare lyckade omgångar behålls i statistiken även om stegen får 0 poäng (ANTAGET A7).
 - En struken stege (avsnitt 2.3) är en vanlig runda med 3 pilar och 0 träffar.
 
 ### 4.2 Formler
@@ -166,7 +162,7 @@ Räknar bara rundor där Shanghai-bonusen faktiskt delades ut (ANTAGET A14).
 - Matchen tar slut när alla spelare har spelat 21 rundor, så att alla fält är upptagna.
 - `Totalpoäng = Σ fältens poäng`, där Shanghai-bonusen ingår i siffrefältens poäng.
 - Spelaren med högst totalpoäng vinner. Har flera spelare samma högsta totalpoäng delar de på vinsten, och alla räknas som vinnare.
-- Har matchen bara en spelare vinner den spelaren (ANTAGET A15).
+- Har matchen bara en spelare utses den spelaren till vinnare av matchen (BESLUTAT A15). Det räknas inte som vinst i statistiken.
 
 ---
 
@@ -187,7 +183,7 @@ Räknar bara rundor där Shanghai-bonusen faktiskt delades ut (ANTAGET A14).
 | K11 | En sektion upprepas i en omgång, eller finns redan i stegen | Omgången är ogiltig, och stegen får 0 (omgång 1: ingen stege). |
 | K12 | De nya sektionerna ligger på båda sidor om stegen | Giltigt om unionen är en båge. |
 | K13 | De nya sektionerna är sammanhängande men lämnar en lucka mot stegen | Ogiltigt, eftersom unionen inte är en båge. |
-| K14 | Spelaren stannar efter omgång 6 | 270 poäng. |
+| K14 | Spelaren stannar efter omgång 6 | Summan av de 18 pilarnas värde, t.ex. 189 med enbart singlar enligt T51. |
 | K15 | En omgång misslyckas efter flera lyckade | Stegen får 0, och tidigare poäng går förlorade. |
 | K16 | Rättning eller ångra mitt i en stege | Spelet återgår till föregående tillstånd. Reglerna utvärderas om från början på den rättade pilsekvensen. |
 
@@ -202,14 +198,14 @@ Räknar bara rundor där Shanghai-bonusen faktiskt delades ut (ANTAGET A14).
 - **A5 – BESLUTAT:** MPR räknas som markeringar per 3 pilar (`markeringar × 3 / pilar`) på alla nivåer. En stege med 21 pilar väger alltså som 7 vanliga rundor.
 - **A6 – ANTAGET:** Bull- och miss-pilar i en vanlig runda räknas som missar i träffprocenten.
 - **A7 – ANTAGET:** I en misslyckad stegeomgång räknas ingen av omgångens 3 pilar som träff, men alla räknas som kastade. Träffarna och markeringarna från tidigare lyckade omgångar finns kvar i statistiken även om stegen får 0 poäng.
-- **A8 – BESLUTAT:** I stegeläge finns bull som en egen inmatning, skild från Miss. Enkel bull och bullseye ger samma stegpoäng, men 1 resp. 2 markeringar i MPR.
+- **A8 – BESLUTAT:** I stegeläge finns bull som en egen inmatning, skild från Miss. Enkel bull ger 25 och bullseye 50 stegpoäng (BESLUTAT 2026-11-29), och 1 resp. 2 markeringar i MPR.
 - **A9 – ANTAGET:** Hela stegen (alla omgångar) spelas i en och samma tur. Turen går vidare först när spelaren stannar, stegen misslyckas eller omgång 7 är kastad.
 - **A10 – UTGÅR:** Stegepilar matas nu in med multiplikator.
 - **A11 – ANTAGET:** "Snitt" i resultattavlan = poäng per avslutad runda. En stegerunda räknas som 1 runda.
 - **A12 – ANTAGET:** Träffprocent per siffra n räknas på de rundor där n var det valda fältet, även strukna rundor på n.
 - **A13 – ANTAGET:** Visade värden avrundas till 2 decimaler (MPR) och 1 decimal (procent). Om 0 pilar har kastats visas "–" i stället för en division med noll.
 - **A14 – ANTAGET:** Statistiken "antal Shanghai" räknar bara tilldelade bonusar, inte S+D+T på en upptagen siffra.
-- **A15 – ANTAGET:** I en match med 1 spelare räknas spelaren som vinnare i statistiken.
+- **A15 – BESLUTAT 2026-11-29:** I en match med 1 spelare kan spelaren visas som vinnare av matchen, till exempel på Matchslut. Matchen räknas däremot **inte** som vinst i statistiken ("man har ju inte vunnit mot någon"). Den räknas i antal matcher, snittpoäng, MPR och träffprocent.
 
 ---
 
@@ -260,10 +256,10 @@ Format:
 
 | id | kategori | lediga | kast | val | förväntat |
 |---|---|---|---|---|---|
-| T26 | stege start | alla | 20, 1, 18 | Stege, stanna | 30 |
-| T27 | stege start, ordning | alla | T1, S18, D20 | Stege, stanna | 30 (ordning och S/D/T spelar ingen roll) |
-| T28 | stege wrap | alla | 5, 20, 1 | Stege, stanna | 30 |
-| T29 | stege wrap | alla | 12, 5, 20 | Stege, stanna | 30 |
+| T26 | stege start | alla | 20, 1, 18 | Stege, stanna | 39 |
+| T27 | stege start, ordning | alla | T1, S18, D20 | Stege, stanna | 61 (3 + 18 + 40, ordningen spelar ingen roll) |
+| T28 | stege wrap | alla | 5, 20, 1 | Stege, stanna | 26 |
+| T29 | stege wrap | alla | 12, 5, 20 | Stege, stanna | 37 |
 | T30 | ogiltig start | alla | 20, 1, 4 | – | Ingen stege (18 saknas). Lagliga = {20, 1, 4} |
 | T31 | ogiltig start, dubblett | alla | 20, 20, 1 | – | Ingen stege. Lagliga = {20, 1} |
 | T32 | ogiltig start, miss | alla | 20, 1, M | – | Ingen stege |
@@ -274,23 +270,23 @@ Format:
 
 | id | kategori | lediga | kast | val | förväntat |
 |---|---|---|---|---|---|
-| T35 | förlängning medurs | alla | 20,1,18 \| 4,13,6 | fortsätt, stanna | 66 |
-| T36 | förlängning, valfri ordning | alla | 20,1,18 \| 6,4,13 | fortsätt, stanna | 66 |
-| T37 | förlängning moturs | alla | 20,1,18 \| 5,12,9 | fortsätt, stanna | 66 |
-| T38 | förlängning båda håll | alla | 20,1,18 \| 5,4,13 | fortsätt, stanna | 66 (bågen 5-20-1-18-4-13) |
-| T39 | förlängning över wrap | alla | 9,12,5 \| 1,20,18 | fortsätt, stanna | 66 |
-| T40 | S/D/T ignoreras | alla | T20,D1,S18 \| T4,D13,S6 | fortsätt, stanna | 66 |
+| T35 | förlängning medurs | alla | 20,1,18 \| 4,13,6 | fortsätt, stanna | 62 |
+| T36 | förlängning, valfri ordning | alla | 20,1,18 \| 6,4,13 | fortsätt, stanna | 62 |
+| T37 | förlängning moturs | alla | 20,1,18 \| 5,12,9 | fortsätt, stanna | 65 |
+| T38 | förlängning båda håll | alla | 20,1,18 \| 5,4,13 | fortsätt, stanna | 61 (bågen 5-20-1-18-4-13) |
+| T39 | förlängning över wrap | alla | 9,12,5 \| 1,20,18 | fortsätt, stanna | 65 |
+| T40 | S/D/T räknas i poängen | alla | T20,D1,S18 \| T4,D13,S6 | fortsätt, stanna | 124 (80 + 44) |
 | T41 | dubblett i omgången | alla | 20,1,18 \| 4,13,13 | fortsätt | 0 (Stege förbrukad) |
 | T42 | dubblett mot stegen | alla | 20,1,18 \| 4,13,1 | fortsätt | 0 |
 | T43 | miss i förlängning | alla | 20,1,18 \| 4,13,M | fortsätt | 0 |
 | T44 | lucka | alla | 20,1,18 \| 4,6,10 | fortsätt | 0 (13 saknas, så unionen är ingen båge) |
 | T45 | lucka, nya sammanhängande | alla | 20,1,18 \| 13,6,10 | fortsätt | 0 (4 saknas) |
 | T46 | bull i omgång 2 | alla | 20,1,18 \| 4,13,B | fortsätt | 0 |
-| T47 | 3 omgångar | alla | 20,1,18 \| 4,13,6 \| 10,15,2 | fortsätt, fortsätt, stanna | 108 |
-| T48 | fel i omgång 3 | alla | 20,1,18 \| 4,13,6 \| 10,15,M | fortsätt, fortsätt | 0 (de 66 poängen går förlorade) |
-| T49 | 4 omgångar | alla | 20,1,18 \| 4,13,6 \| 10,15,2 \| 17,3,19 | fortsätt ×3, stanna | 156 |
-| T50 | 5 omgångar | alla | 20,1,18 \| 4,13,6 \| 10,15,2 \| 17,3,19 \| 7,16,8 | fortsätt ×4, stanna | 210 |
-| T51 | stanna efter omgång 6 | alla | 20,1,18 \| 4,13,6 \| 10,15,2 \| 17,3,19 \| 7,16,8 \| 11,14,5 | fortsätt ×5, stanna | 270. Saknas: {9, 12} |
+| T47 | 3 omgångar | alla | 20,1,18 \| 4,13,6 \| 10,15,2 | fortsätt, fortsätt, stanna | 89 |
+| T48 | fel i omgång 3 | alla | 20,1,18 \| 4,13,6 \| 10,15,M | fortsätt, fortsätt | 0 (de 62 poängen går förlorade) |
+| T49 | 4 omgångar | alla | 20,1,18 \| 4,13,6 \| 10,15,2 \| 17,3,19 | fortsätt ×3, stanna | 128 |
+| T50 | 5 omgångar | alla | 20,1,18 \| 4,13,6 \| 10,15,2 \| 17,3,19 \| 7,16,8 | fortsätt ×4, stanna | 159 |
+| T51 | stanna efter omgång 6 | alla | 20,1,18 \| 4,13,6 \| 10,15,2 \| 17,3,19 \| 7,16,8 \| 11,14,5 | fortsätt ×5, stanna | 189. Saknas: {9, 12} |
 | T52 | omgång 6, de saknade inte grannar | alla | 20,1,18 \| 4,13,6 \| 10,15,2 \| 17,3,19 \| 7,16,8 \| 11,9,5 | fortsätt ×5 | 0 (14 saknas, så unionen är ingen båge) |
 
 ### 8.5 Stege – omgång 7
@@ -299,8 +295,8 @@ Bas för T53–T58: omgång 1–6 enligt T51 (`A_6` = alla utom 9 och 12), däre
 
 | id | kategori | kast omgång 7 | förväntat |
 |---|---|---|---|
-| T53 | fullbordan | 9, 12, B | 336 |
-| T54 | fullbordan, bull först | B, 12, 9 | 336 |
+| T53 | fullbordan | 9, 12, B | 235 (189 + 9 + 12 + 25) |
+| T54 | fullbordan, bull först | B, 12, 9 | 235 |
 | T55 | miss i stället för bull | 9, 12, M | 0 |
 | T56 | sektion i stället för bull | 9, 12, 20 | 0 |
 | T57 | en saknad sektion fattas | 9, B, 14 | 0 |
@@ -316,12 +312,12 @@ Bas för T53–T58: omgång 1–6 enligt T51 (`A_6` = alla utom 9 och 12), däre
 | T62 | runda T×3 | T20, T20, T20 | 20 | markeringar 9, MPR 9,00, 100,0 % |
 | T63 | runda struken | M, M, M | stryk 7 | markeringar 0, MPR 0,00, 0/3 = 0,0 % |
 | T64 | runda bull | S20, M(bull), S20 | 20 | markeringar 2, MPR 2,00, 2/3 = 66,7 % (A6) |
-| T65 | stege 3 omg. | 20,1,18 \| 4,13,6 \| 10,15,2 (alla S), stanna | Stege | 9 markeringar, 9 pilar, MPR 3,00, 100,0 %, 108 p |
-| T65b | stege med D/T | T20,D1,S18, stanna | Stege | 6 markeringar, 3 pilar, MPR 6,00, 100,0 %, 30 p |
+| T65 | stege 3 omg. | 20,1,18 \| 4,13,6 \| 10,15,2 (alla S), stanna | Stege | 9 markeringar, 9 pilar, MPR 3,00, 100,0 %, 89 p |
+| T65b | stege med D/T | T20,D1,S18, stanna | Stege | 6 markeringar, 3 pilar, MPR 6,00, 100,0 %, 80 p |
 | T66 | stege fel omg. 3 | 20,1,18 \| 4,13,6 \| 10,15,M | Stege | 6 markeringar, 9 pilar, MPR 2,00, 6/9 = 66,7 %, 0 p (A7) |
 | T67 | stege fel omg. 2 | 20,1,18 \| 4,13,13 | Stege | 3 markeringar, 6 pilar, MPR 1,50, 50,0 %, 0 p |
-| T68 | stege full | T53 | Stege | 21 markeringar, 21 pilar, MPR 3,00, 100,0 %, 336 p |
-| T69 | match (2 rundor) | runda 1 = T59 (3 pilar, 4 mark., 2 träffar). Runda 2 = T65 (9 pilar, 9 mark., 9 träffar) | – | MPR = 13 × 3 / 12 = 3,25. Träff = 11/12 = 91,7 %. Snitt = (80 + 108)/2 = 94,0 |
+| T68 | stege full | T53 | Stege | 21 markeringar, 21 pilar, MPR 3,00, 100,0 %, 235 p |
+| T69 | match (2 rundor) | runda 1 = T59 (3 pilar, 4 mark., 2 träffar). Runda 2 = T65 (9 pilar, 9 mark., 9 träffar) | – | MPR = 13 × 3 / 12 = 3,25. Träff = 11/12 = 91,7 %. Snitt = (80 + 89)/2 = 84,5 |
 | T70 | match (3 rundor) | T61 (170 p), T63 (0 p), T66 (0 p): pilar 3 + 3 + 9 = 15, mark. 6 + 0 + 6 = 12, träffar 3 + 0 + 6 = 9 | – | MPR = 12 × 3 / 15 = 2,40. Träff = 9/15 = 60,0 %. Snitt = 170/3 = 56,7 |
 
 ### 8.7 Matchslut och vinnare
@@ -332,4 +328,4 @@ Bas för T53–T58: omgång 1–6 enligt T51 (`A_6` = alla utom 9 och 12), däre
 | T72 | delad vinst | A 500, B 500, C 400 | A och B delar på vinsten |
 | T73 | trippel lika | A 450, B 450, C 450 | A, B och C delar på vinsten |
 | T74 | ej slut | A har spelat 21 rundor, B har spelat 20 | Matchen pågår, och ingen vinnare utses |
-| T75 | en spelare | A 300 | A vinner (A15) |
+| T75 | en spelare | A 300 | A är matchens vinnare (A15), men det ger ingen vinst i statistiken |
