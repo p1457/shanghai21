@@ -31,7 +31,7 @@ import {
 import { useSettings } from '../settings.tsx';
 import { BottomBar, type StegeButtonState } from './BottomBar.tsx';
 import { LadderBoard, ladderCandidates } from './LadderBoard.tsx';
-import { NumberGrid } from './NumberGrid.tsx';
+import { NumberGrid, SdtBar } from './NumberGrid.tsx';
 import { EditRoundSheet, ProtocolSheet } from './Protocol.tsx';
 import { DartSlots, RoundInfo, type FieldStatus } from './RoundInfo.tsx';
 import { ScoreBoard } from './ScoreBoard.tsx';
@@ -73,6 +73,10 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
   const stateRef = useRef(initial);
   const [sdt, setSdt] = useState<SdtTarget>(null);
   const [editing, setEditing] = useState<number | null>(null);
+  /** Förvald siffra i vanlig inmatning. Ligger kvar tills rundan eller spelaren byts. */
+  const [selected, setSelected] = useState<Section | null>(null);
+  /** Senaste "Nästa": händelseintervallet, så att Ångra kan ta bort det i ett steg. */
+  const nextBatch = useRef<{ from: number; to: number } | null>(null);
   const [toast, setToast] = useState<ToastState>(null);
   const [announce, setAnnounce] = useState('');
   const [banner, setBanner] = useState<string | null>(null);
@@ -147,6 +151,8 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
     (a: UiAction, forward = true) => {
       const prev = stateRef.current;
       const next = gameReducer(prev, a);
+      nextBatch.current =
+        a.type === 'fillMiss' && !next.error ? { from: prev.events.length, to: next.events.length } : null;
       stateRef.current = next;
       setState(next);
       setLadderHelp(null);
@@ -174,7 +180,15 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
   const free = useMemo(() => currentFreeFields(state), [state]);
   const darts = visibleDarts(state);
   const leaders = useMemo(() => leaderIds(state), [state]);
-  const uLabel = useMemo(() => undoLabel(state), [state]);
+  const uLabelBase = useMemo(() => undoLabel(state), [state]);
+  const batchActive = nextBatch.current !== null && nextBatch.current.to === state.events.length;
+  const uLabel = batchActive ? 'Ångra Nästa' : uLabelBase;
+
+  // Ny runda eller ny spelare: ingen siffra förvald.
+  const turnKey = `${state.currentPlayerIndex ?? '-'}:${state.roundNumber ?? '-'}`;
+  useEffect(() => {
+    setSelected(null);
+  }, [turnKey]);
 
   const mode =
     !turn
@@ -277,7 +291,19 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
   const onUndo = () => {
     setSdt(null);
     setEditing(null);
-    act({ type: 'undo' }, false);
+    const b = nextBatch.current;
+    if (b && b.to === stateRef.current.events.length) act({ type: 'truncate', length: b.from }, false);
+    else act({ type: 'undo' }, false);
+  };
+
+  const onNext = () => {
+    setSdt(null);
+    setEditing(null);
+    act({ type: 'fillMiss' });
+  };
+
+  const onPickBar = (m: Mult) => {
+    if (selected !== null) inputDart({ section: selected, mult: m });
   };
 
   const onEditDarts = () => {
@@ -453,11 +479,14 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
           <NumberGrid
             status={status}
             target={state.suggestedTarget}
+            selected={selected}
             onNumber={(n) => {
-              setSdt({ kind: 'number', n });
+              setSdt(null);
+              setSelected(n);
             }}
           />
         )}
+        {showGrid && <SdtBar selected={selected} dartNo={dartNo} editing={editing !== null} onPick={onPickBar} />}
 
         {choiceSheet}
         {mode === 'stegeAwait' && editing === null && ladderInfo && (
@@ -504,6 +533,8 @@ export function GameView({ initial, colors, onChange, onFinished, onExit, onAbor
         undoLabel={uLabel}
         onUndo={onUndo}
         undoLeft={settings.undoLeft}
+        nextEnabled={mode === 'throwNormal' && editing === null}
+        onNext={onNext}
       />
 
       <div className="sr-only" aria-live="polite">

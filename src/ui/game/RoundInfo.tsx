@@ -51,24 +51,6 @@ export function DartSlots({
   );
 }
 
-export function FieldStrip({ status }: { status: FieldStatus }) {
-  const free = ALL_FIELDS.filter((f) => !status.has(f));
-  return (
-    <div className="field-strip" aria-label={`Lediga fält: ${free.map(fieldLabel).join(', ')}`} role="img">
-      {ALL_FIELDS.map((f) => {
-        const r = status.get(f);
-        const cls = r ? (r.struck || (f === 'stege' && r.score === 0) ? 'chip struck' : 'chip taken') : 'chip';
-        const label = f === 'stege' ? 'St' : String(f);
-        return (
-          <span key={String(f)} className={cls} aria-hidden="true">
-            {r ? (r.struck ? `${label}✗` : f === 'stege' && r.score === 0 ? 'St✗' : `${label}✓`) : label}
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
 export function RoundInfo({
   target,
   roundPoints,
@@ -96,7 +78,7 @@ export function RoundInfo({
         <span className="ri-points num">Runda: {roundPoints} p</span>
       </div>
       <DartSlots darts={darts} editingIndex={editingIndex} onSlot={onSlot} ladder={false} />
-      <FieldStrip status={status} />
+      <span className="sr-only">Lediga fält: {ALL_FIELDS.filter((f) => !status.has(f)).map(fieldLabel).join(', ')}</span>
     </div>
   );
 }

@@ -536,6 +536,33 @@ test.describe('robusthet', () => {
     await expect(page.getByTestId('slot-2')).toContainText('Miss');
   });
 
+  test('snabbinmatning: förvald siffra, Nästa ger missar och Ångra tar bort Nästa i ett steg', async ({ page }) => {
+    await soloMatch(page);
+    // Ett tryck per pil på samma siffra.
+    await page.getByTestId('num-20').click();
+    await page.getByTestId('sdt-S').click();
+    await page.getByTestId('sdt-D').click();
+    await expect(page.getByTestId('slot-2')).toContainText('D20');
+    // Nästa efter 2 pilar: 1 miss, 20 väljs automatiskt (60 p).
+    await page.getByTestId('next').click();
+    await expect(page.getByTestId('score-Solo')).toHaveText('60');
+    expect(await sbRow(page, 'Solo')).toEqual(['60', '60,0', '3,00', '67 %']);
+    // Ny runda: ingen siffra förvald.
+    await expect(page.getByTestId('sdt-S')).toBeDisabled();
+    await page.getByTestId('undo').click();
+    await expect(page.getByTestId('score-Solo')).toHaveText('0');
+    await expect(page.getByTestId('slot-3')).toContainText('·');
+    // Omladdning efter Nästa: rundan finns kvar.
+    await page.getByTestId('next').click();
+    await page.reload();
+    await continueIfStart(page);
+    await expect(page.getByTestId('score-Solo')).toHaveText('60');
+    // Nästa utan pilar: tre missar, strykning.
+    await page.getByTestId('next').click();
+    await expect(page.getByText('✗ Inget ledigt fält träffat')).toBeVisible();
+    await expect(page.getByTestId('next')).toBeDisabled();
+  });
+
   test('rätta en tidigare runda räknar om totalen', async ({ page }) => {
     await soloMatch(page);
     await round(page, ['S20', 'M', 'M']);

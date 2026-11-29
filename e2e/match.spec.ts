@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addPlayers, expectActive, freshStart, ladderDart, round, startMatch } from './helpers.ts';
+import { addPlayers, dart, expectActive, freshStart, ladderDart, round, startMatch } from './helpers.ts';
 
 test.use({ reducedMotion: 'reduce' });
 
@@ -14,9 +14,14 @@ test('hel match med 2 spelare från start till slut', async ({ page }) => {
     await expect(page.getByTestId('round-title')).toHaveText(`Runda ${r} / 21`);
     await expectActive(page, 'Anna');
     await expect(page.getByTestId('target')).toHaveText(`Mål: ${r}`);
-    await round(page, [r === 1 ? 'D1' : `S${r}`, 'M', 'M']);
+    // Nytt flöde: siffra, S/D/T och sedan Nästa (resten av rundan blir miss).
+    await page.getByTestId(`num-${r}`).click();
+    await page.getByTestId(r === 1 ? 'sdt-D' : 'sdt-S').click();
+    await page.getByTestId('next').click();
     await expectActive(page, 'Bertil');
-    await round(page, [`S${r}`, 'M', 'M']);
+    await page.getByTestId(`num-${r}`).click();
+    await page.getByTestId('sdt-S').click();
+    await page.getByTestId('next').click();
 
     if (r === 10) {
       // Matchen sparas efter varje händelse och kan återupptas.
@@ -113,4 +118,43 @@ test('bakåtknappen lämnar inte en pågående match', async ({ page }) => {
   await expect(page.getByTestId('game')).toBeVisible();
   await page.getByRole('button', { name: 'Fortsätt spela' }).click();
   await expect(page.getByTestId('score-Cissi')).toHaveText('5');
+});
+
+test('snabb inmatning: ett tryck per pil, byte av siffra, Nästa och ångra', async ({ page }) => {
+  await freshStart(page);
+  await addPlayers(page, ['Anna', 'Bertil']);
+  await startMatch(page, ['Anna', 'Bertil']);
+
+  // Samma siffra: siffran ligger kvar, ett tryck per pil.
+  await page.getByTestId('num-20').click();
+  await page.getByTestId('sdt-S').click();
+  await page.getByTestId('sdt-T').click();
+  await expect(page.getByTestId('slot-2')).toContainText('T20');
+  await expect(page.getByTestId('num-20')).toHaveAttribute('aria-pressed', 'true');
+  // Byte av siffra mitt i rundan.
+  await page.getByTestId('num-5').click();
+  await page.getByTestId('sdt-S').click();
+  await expect(page.getByTestId('choose-20')).toContainText('80 p');
+  await page.getByTestId('choose-20').click();
+  await expectActive(page, 'Bertil');
+  await expect(page.getByTestId('sdt-S')).toBeDisabled();
+
+  // Nästa efter 1 pil: 2 missar, rundan förs in automatiskt.
+  await dart(page, 'T3');
+  await page.getByTestId('next').click();
+  await expectActive(page, 'Anna');
+  await expect(page.getByTestId('score-Bertil')).toHaveText('9');
+
+  // Ångra efter Nästa: tillbaka till Bertils runda med 1 pil.
+  await expect(page.getByTestId('undo')).toHaveAccessibleName('Ångra Nästa');
+  await page.getByTestId('undo').click();
+  await expectActive(page, 'Bertil');
+  await expect(page.getByTestId('slot-1')).toContainText('T3');
+  await expect(page.getByTestId('slot-2')).toContainText('·');
+  await expect(page.getByTestId('score-Bertil')).toHaveText('0');
+
+  // Nästa i stegeläget är avstängd.
+  await page.getByTestId('undo').click();
+  await page.getByRole('button', { name: 'STEGE' }).click();
+  await expect(page.getByTestId('next')).toBeDisabled();
 });

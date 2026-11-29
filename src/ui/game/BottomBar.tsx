@@ -13,6 +13,8 @@ export function BottomBar({
   undoLabel,
   onUndo,
   undoLeft,
+  nextEnabled,
+  onNext,
 }: {
   missEnabled: boolean;
   onMiss: () => void;
@@ -21,6 +23,8 @@ export function BottomBar({
   undoLabel: string | null;
   onUndo: () => void;
   undoLeft: boolean;
+  nextEnabled: boolean;
+  onNext: () => void;
 }) {
   let stegeEl;
   switch (stege.kind) {
@@ -77,6 +81,17 @@ export function BottomBar({
       >
         <span>↶ ÅNGRA</span>
         {undoLabel && <small>{undoLabel.replace(/^Ångra /, '')}</small>}
+      </button>
+      <button
+        type="button"
+        className="bb-btn bb-next"
+        disabled={!nextEnabled}
+        onClick={onNext}
+        aria-label="Nästa: resten av rundans pilar blir miss"
+        data-testid="next"
+      >
+        <span>NÄSTA ›</span>
+        <small>resten miss</small>
       </button>
     </nav>
   );

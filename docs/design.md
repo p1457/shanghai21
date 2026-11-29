@@ -536,6 +536,24 @@ Bredd: 412 − 2 × 8 = 396 px. Sifferknapparna blir (396 − 4 × 6) / 5 = 74,4
 └────────────────────────────────────────────┘
 ```
 
+### 3.2b Ändringar efter speltest (2026-11-29, ersätter motsvarande delar av 3.2–3.6)
+
+- **Fältremsan är borttagen.** De små chipsen med lediga fält mellan resultattavlan och inmatningen finns inte längre, eftersom sifferknapparna redan visar vilka fält som är upptagna (✓, snedränder och poäng). Ytan går till inmatningen. Skärmläsare får fortfarande sammanfattningen "Lediga fält: …".
+- **S/D/T ligger kvar efter varje pil.** S/D/T är nu ingen ark som täcker rutnätet. Det är en **fast rad med tre knappar (64 px) direkt ovanför nedre raden**, och det läget valdes för att det är närmast tummen. Rutnätet syns alltid.
+  - Ett tryck på en siffra **förväljer** den. Knappen blir grön med vit inre ram och `aria-pressed="true"`, och S/D/T-knapparna visar till exempel "S 20 · 20 p", "D 20 · 40 p" och "T 20 · 60 p".
+  - Ett tryck på S, D eller T registrerar pilen. Siffran ligger kvar förvald, så nästa pil på samma siffra kräver bara **ett tryck**.
+  - Ett tryck på en annan siffra byter den förvalda. Miss fungerar som förut och behåller den förvalda siffran.
+  - Ingen siffra är förvald vid ny runda eller ny spelare. Då är S/D/T inaktiva med texten "välj siffra".
+  - Ångra eller rättning av en pil i samma runda nollställer inte den förvalda siffran. Vid rättning ersätter S/D/T den markerade pilen med den förvalda siffran, eller med en ny siffra om man trycker på en först.
+  - Efter 3 pilar fungerar allt som förut: fältvalet visas, eller så går turen vidare automatiskt.
+  - I stegeläget används fortfarande S/D/T-arket på tavlan (3.9).
+- **Nästa.** Nedre raden har fyra knappar: **Miss, Stege, Ångra och Nästa ›** (bredderna 1 : 1 : 1,25 : 1). Nästa ligger längst ner till höger, och med "Ångra till vänster" blir ordningen Ångra, Miss, Stege, Nästa.
+  - Nästa fyller rundans återstående pilar med Miss och avslutar rundan, med fältval, strykning eller auto-val som vanligt. Med 0 pilar blir det 3 missar.
+  - Ångra direkt efter Nästa tar bort alla missarna i **ett** steg, med etiketten "Ångra Nästa".
+  - Nästa är avstängd i stegeläget, vid fältval och medan en pil rättas.
+  - Vid 360 px är varje knapp i nedre raden minst 77 × 64 px.
+- **Toasten** ligger överst i inmatningsytan, över pilplatserna som är tomma vid turbyte. Den täcker inte S/D/T eller rutnätet.
+
 ### 3.3 Resultattavlan
 
 > **Beslut 2026-11-29 (ersätter kravet att alla 8 rader syns samtidigt):** Resultattavlan visar högst **5 spelarrader** och har en fast höjd. Vid fler än 5 spelare går den att scrolla. Vid varje turbyte scrollar den automatiskt så att den aktiva spelaren syns med 2 spelare ovanför och 2 under. Vid kanterna, alltså första och sista spelarna, visas de 5 närmaste. Scrollningen är mjuk, men vid `prefers-reduced-motion` eller när Effekter är av sker den direkt. Man kan scrolla manuellt, och vid nästa turbyte centreras den aktiva spelaren igen. En tonad kant med ▲ eller ▼ visar att det finns fler spelare ovanför eller under. Rubrikraden ligger kvar. Sifferrutnätet och stegetavlan behåller sin storlek. Om höjden ändå inte räcker krymper sifferrutnätet ned mot 48 px per rad, så att inget överlappar. Regeln i 3.9 att "bara den aktiva spelaren och ledaren" visas i stegeläget utgår.

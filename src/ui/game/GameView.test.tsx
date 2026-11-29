@@ -35,23 +35,58 @@ async function sector(user: U, n: number, m: 'S' | 'D' | 'T' = 'S') {
 const activeRow = () => document.querySelector('tr[aria-current="true"]');
 
 describe('GameView – inmatning', () => {
-  it('siffra → S/D/T registrerar en pil i pilplatsen', async () => {
+  it('siffra → S/D/T registrerar en pil, och siffran ligger kvar förvald', async () => {
     const { user, last } = setup();
+    expect(screen.getByTestId('sdt-S')).toBeDisabled();
     await user.click(screen.getByTestId('num-20'));
-    expect(screen.getByText('Pil 1 av 3: 20')).toBeInTheDocument();
+    expect(screen.getByTestId('num-20')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('sdt-T')).toHaveAccessibleName('Trippel 20, 60 poäng');
     await user.click(screen.getByTestId('sdt-T'));
     expect(screen.getByTestId('slot-1')).toHaveTextContent('T20');
-    expect(screen.queryByText('Pil 1 av 3: 20')).not.toBeInTheDocument();
+    expect(screen.getByTestId('num-20')).toHaveAttribute('aria-pressed', 'true');
     expect(last().events).toHaveLength(1);
   });
 
-  it('Miss registrerar med ett tryck och ✕ stänger arket utan pil', async () => {
-    const { user, changes } = setup();
+  it('ett tryck per pil när flera pilar går på samma siffra', async () => {
+    const { user } = setup();
+    await user.click(screen.getByTestId('num-20'));
+    await user.click(screen.getByTestId('sdt-S'));
+    await user.click(screen.getByTestId('sdt-T'));
+    expect(screen.getByTestId('slot-2')).toHaveTextContent('T20');
+    await user.click(screen.getByTestId('miss'));
+    // S20 T20 M: bara 20 är möjligt -> automatiskt val och turbyte.
+    expect(screen.getByTestId('score-Anna')).toHaveTextContent('80');
+    expect(activeRow()).toHaveTextContent('Bertil');
+    // Ny spelare: ingen siffra förvald.
+    expect(screen.getByTestId('num-20')).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByTestId('sdt-S')).toBeDisabled();
+  });
+
+  it('byte av siffra mitt i rundan', async () => {
+    const { user } = setup();
+    await user.click(screen.getByTestId('num-20'));
+    await user.click(screen.getByTestId('sdt-S'));
+    await user.click(screen.getByTestId('num-5'));
+    expect(screen.getByTestId('num-20')).toHaveAttribute('aria-pressed', 'false');
+    await user.click(screen.getByTestId('sdt-D'));
+    expect(screen.getByTestId('slot-2')).toHaveTextContent('D5');
+  });
+
+  it('Miss registrerar med ett tryck och behåller den valda siffran', async () => {
+    const { user } = setup();
     await user.click(screen.getByTestId('num-7'));
-    await user.click(screen.getByRole('button', { name: 'Stäng' }));
-    expect(changes).toHaveLength(0);
     await user.click(screen.getByTestId('miss'));
     expect(screen.getByTestId('slot-1')).toHaveTextContent('Miss');
+    expect(screen.getByTestId('num-7')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('Ångra en pil nollställer inte den valda siffran', async () => {
+    const { user } = setup();
+    await dart(user, 20, 'S');
+    await user.click(screen.getByTestId('sdt-S'));
+    await user.click(screen.getByTestId('undo'));
+    expect(screen.getByTestId('slot-2')).toHaveTextContent('·');
+    expect(screen.getByTestId('num-20')).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('ett tryck på en ifylld pilplats rättar den pilen', async () => {
@@ -63,6 +98,43 @@ describe('GameView – inmatning', () => {
     await dart(user, 5, 'D');
     expect(screen.getByTestId('slot-1')).toHaveTextContent('D5');
     expect(screen.getByTestId('slot-2')).toHaveTextContent('S2');
+  });
+});
+
+describe('GameView – Nästa', () => {
+  it('Nästa efter 1 pil ger 2 missar och avslutar rundan', async () => {
+    const { user, last } = setup();
+    await dart(user, 3, 'T');
+    await user.click(screen.getByTestId('next'));
+    expect(screen.getByTestId('score-Anna')).toHaveTextContent('9');
+    expect(activeRow()).toHaveTextContent('Bertil');
+    const r = last().players[0]!.rounds[0]!;
+    expect(r.input).toMatchObject({ kind: 'normal', darts: [{ section: 3, mult: 'T' }, { section: 'miss' }, { section: 'miss' }] });
+  });
+
+  it('Nästa utan pilar ger 3 missar och strykning', async () => {
+    const { user } = setup();
+    await user.click(screen.getByTestId('next'));
+    expect(screen.getByText('✗ Inget ledigt fält träffat')).toBeInTheDocument();
+    expect(screen.getByTestId('next')).toBeDisabled();
+  });
+
+  it('Ångra efter Nästa tar tillbaka rundan i ett steg', async () => {
+    const { user, last } = setup();
+    await dart(user, 3, 'T');
+    await user.click(screen.getByTestId('next'));
+    expect(screen.getByTestId('undo')).toHaveAccessibleName('Ångra Nästa');
+    await user.click(screen.getByTestId('undo'));
+    expect(activeRow()).toHaveTextContent('Anna');
+    expect(screen.getByTestId('slot-1')).toHaveTextContent('T3');
+    expect(screen.getByTestId('slot-2')).toHaveTextContent('·');
+    expect(last().events).toHaveLength(1);
+  });
+
+  it('Nästa är avstängd i stegeläget', async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole('button', { name: 'STEGE' }));
+    expect(screen.getByTestId('next')).toBeDisabled();
   });
 });
 

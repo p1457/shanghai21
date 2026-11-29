@@ -16,7 +16,11 @@ export type UiAction =
   | { type: 'replaceDart'; index: number; dart: Dart }
   | { type: 'event'; event: MatchEvent }
   | { type: 'undo' }
-  | { type: 'removeLastDart' };
+  | { type: 'removeLastDart' }
+  /** "Nästa": fyller rundans återstående pilar med Miss (bara vanlig inmatning). */
+  | { type: 'fillMiss' }
+  /** Går tillbaka till de första `length` händelserna (används för att ångra "Nästa" i ett steg). */
+  | { type: 'truncate'; length: number };
 
 /**
  * Tillstånd som UI:t aldrig visar: i stegeläget med en giltig start (som även träffat
@@ -125,6 +129,20 @@ export function gameReducer(state: MatchState, action: UiAction): MatchState {
       return undo(state);
     case 'removeLastDart':
       return removeLastDart(state);
+    case 'fillMiss': {
+      const t = state.turn;
+      if (!t || t.phase !== 'throwing' || state.inputMode !== 'normal') {
+        return { ...state, error: 'Nästa går bara att använda vid vanlig inmatning' };
+      }
+      let next = state;
+      for (let i = t.darts.length; i < 3; i++) {
+        next = addDart(next, { section: 'miss' });
+        if (next.error) return next;
+      }
+      return next;
+    }
+    case 'truncate':
+      return replay(state.setup, state.events.slice(0, Math.max(0, action.length)));
   }
 }
 

@@ -114,7 +114,7 @@ select, input[type="text"] {
 
 /* Toast */
 .toast {
-  position: absolute; left: 0; right: 0; bottom: var(--sp-2); z-index: var(--z-toast);
+  position: absolute; left: 0; right: 0; top: var(--sp-2); z-index: var(--z-toast);
   background: var(--c-text); color: var(--c-bg); border-radius: var(--r-md); box-shadow: var(--shadow-2);
   display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2);
   padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3); pointer-events: none;
@@ -213,23 +213,29 @@ select, input[type="text"] {
 @keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
 [data-effects="off"] .caret { animation: none; }
-.field-strip { display: grid; grid-template-columns: repeat(11, 1fr); gap: 2px; }
-.field-strip .chip { height: 22px; font-size: 12px; display: grid; place-items: center; border-radius: 4px; background: var(--c-surface); }
-.field-strip .chip.taken { color: var(--c-text-muted); text-decoration: line-through; background: var(--c-surface-taken); }
-.field-strip .chip.struck { color: var(--c-text-muted); background: var(--c-surface-taken); }
 
 .num-grid { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: var(--gap-grid); flex: 1 1 auto; min-height: 0; max-height: calc(4 * var(--tap-num-h-max) + 3 * var(--gap-grid)); }
 .num-btn { position: relative; font-size: var(--fs-xl); font-weight: var(--fw-black); padding: 0; min-height: 0; }
 .num-btn.taken { background: var(--c-surface-taken) var(--taken-stripes); color: var(--c-text-muted); }
 .num-btn.target { border: 3px solid var(--c-target); }
+.num-btn.selected { background: var(--c-primary); color: var(--c-on-fill); border: 3px solid var(--c-primary-border); box-shadow: inset 0 0 0 2px var(--c-on-fill); }
+.num-btn.selected.taken { background: var(--c-primary) var(--taken-stripes); }
+.num-btn.selected .num-target { color: var(--c-on-fill); }
+/* Fast S/D/T-rad ovanför nedre raden: närmast tummen, täcker aldrig rutnätet. */
+.sdt-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-grid); flex: none; }
+.sdt-bar-btn { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; padding: 2px; }
+.sdt-bar-btn .sdt-letter { font-size: var(--fs-xl); }
+.sdt-bar-btn .sdt-num { font-size: var(--fs-md); margin-left: 2px; }
+.sdt-bar-btn .sdt-sub { font-size: 12px; }
 .num-check { position: absolute; top: 2px; right: 6px; font-size: 13px; }
 .num-score { position: absolute; bottom: 2px; left: 0; right: 0; font-size: 11px; font-weight: var(--fw-semibold); }
 .num-target { position: absolute; top: 2px; left: 6px; font-size: 10px; font-weight: var(--fw-bold); color: var(--c-target); }
 
-.bottom-bar { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: var(--gap-grid); flex: none; padding-top: var(--sp-2); }
-.bottom-bar.undo-left { grid-template-columns: 1.3fr 1fr 1fr; }
+.bottom-bar { display: grid; grid-template-columns: 1fr 1fr 1.25fr 1fr; gap: var(--gap-grid); flex: none; padding-top: var(--sp-2); }
+.bottom-bar.undo-left { grid-template-columns: 1.25fr 1fr 1fr 1fr; }
 .bottom-bar.undo-left .bb-undo { order: -1; }
-.bottom-bar.undo-left .bb-miss { order: 1; }
+.bb-next { border: 2px solid var(--c-primary-border); }
+@media (max-width: 380px) { .bb-btn { font-size: 14px; } }
 .bb-btn { min-height: var(--tap-bottom-h); font-weight: var(--fw-black); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; padding: 0 4px; }
 .bb-btn small { font-size: 11px; font-weight: var(--fw-normal); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bb-stege { background: transparent; border: 2px solid var(--c-border); }
