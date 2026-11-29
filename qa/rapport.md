@@ -16,7 +16,7 @@ Skärmdumparna kan tas om med `QA_SCREENS=1 npx playwright test e2e/qa.spec.ts -
 | # | Allvar | Bugg |
 |---|---|---|
 | B1 | Hög | 8 spelare: rundinfon ritas ovanpå sista raden i resultattavlan vid höjd ≤ 800 px (S25 i webbläsarflik, 360×800) |
-| B2 | Medel | En rättning av en tidigare runda försvinner tyst om man sedan rättar en pil i den pågående rundan |
+| B2 | Medel | En rättning av en tidigare runda försvinner tyst om man sedan rättar en pil eller trycker "‹ Ändra pilar" |
 | B3 | Medel | A15 bryts: en enspelarmatch ger 0 vinster i statistiken |
 | B4 | Medel | Statistik: spelarchipsen krymper och namnen klipps i stället för att scrolla i sidled |
 | B5 | Medel | Matchstart: skärmläsartexterna för dra-och-släpp är på engelska och läser upp uuid:n |
@@ -69,8 +69,18 @@ inget problem.
 `src/ui/gameActions.ts` spelar bara om `addDart`, `enterStegeMode` och `exitStegeMode` efter den rättade pilen,
 så en `editRound`-händelse som ligger efter pilen kastas.
 
-**Skärmdump:** `bug-editround-lost.png`
-**Test:** `robusthet › rättad tidigare runda överlever att man rättar en pil i pågående tur` (test.fail)
+**Andra vägen till samma fel ("‹ Ändra pilar"):**
+1. Starta en match med Anna och Bert. Anna kastar S1, M, M och Bert S2, M, M (båda förs in automatiskt).
+2. Anna kastar S3, S4, M. Fältvalsarket visas.
+3. Öppna Protokoll och rätta Berts runda på 2 till S2, T2, M (8 p). Berts total blir 8.
+4. Stäng protokollet och tryck "‹ Ändra pilar".
+
+Förväntat: Berts total är kvar på 8. Faktiskt: den går tillbaka till 2. `removeLastDart` i `src/game/match.ts`
+tar bort sista pilen och alla händelser efter den, även `editRound`.
+
+**Skärmdumpar:** `bug-editround-lost.png`, `bug-editround-lost-andra-pilar.png`
+**Test:** `robusthet › rättad tidigare runda överlever att man rättar en pil i pågående tur` och
+`robusthet › rättning av annan spelares runda överlever "‹ Ändra pilar"` (båda test.fail)
 
 ### B3 – Medel: enspelarmatch räknas inte som vinst (A15)
 
@@ -113,7 +123,7 @@ spelare (`isVersus`). Om detta är ett medvetet beslut ska regler.md A15 ändras
 live-regionen läser upp "Draggable item 81efff2b-… was moved over droppable area db4d73ce-…".
 `aria-roledescription` är "sortable". Själva omordningen fungerar.
 
-**Skärmdump:** saknas (dold text). Texten är verifierad i DOM av testet.
+**Skärmdump:** `bug-dnd-engelska.png`. Den dolda texten är gjord synlig med gul bakgrund för skärmdumpen.
 **Test:** `layout › Matchstart: skärmläsartexter för dragningen är på svenska` (test.fail)
 
 ### B6 – Låg: rättning på Stanna/Fortsätt-arket tappar valet av Stege
@@ -137,15 +147,17 @@ som B2, `replaceDart` spelar inte om `chooseField`. När stegen är låst före 
 **Förväntat:** Toasten ligger ovanför nedre raden (design 3.7) och täcker inga poäng.
 **Faktiskt:** Toasten ligger mitt på skärmen ovanpå resultattavlans nedre rader (Gunilla och Hampus syns inte) och
 ovanpå raden "Tur: …". Den ligger också över protokollarket.
-**Skärmdumpar:** `412-pub-21-efter-stanna-8p.png`, `360-ljust-21-efter-stanna-8p.png`, `412-pub-22-protokoll-8p.png`
+**Skärmdumpar:** `412-pub-21-efter-stanna-8p.png`, `412-pub-21-efter-stanna-4p.png` (täcker Åsa-Märta och David),
+`360-ljust-21-efter-stanna-8p.png`, `412-pub-22-protokoll-8p.png`
 
 ### B8 – Låg: darttavlan krymper kraftigt under Stanna/Fortsätt
 
 **Steg:** Lås Stege och kasta 20, 1, 18.
 **Förväntat:** Tavlans övre del syns fortfarande läsbart (design 3.9).
 **Faktiskt:** Tavlan skalas ned till ca 140 px vid 412 och ca 110 px vid 360. Etiketterna och S/D/T-brickorna går
-inte att läsa.
-**Skärmdumpar:** `412-pub-18-stege-efter-1-8p.png`, `360-ljust-20-stege-efter-3-4p.png`
+inte att läsa. Vid 360 bryts dessutom "FORTSÄTT (+3 pilar, nästa värde 66 p)" så att bara "p)" hamnar på andra
+raden.
+**Skärmdumpar:** `412-pub-18-stege-efter-1-8p.png`, `360-ljust-20-stege-efter-3-4p.png`, `360-pub-18-stege-efter-1-4p.png`
 
 ### B9 – Låg: träffytor under 48 px
 
@@ -166,8 +178,9 @@ Kolumnrubrikerna går ihop till "POÄNGSNITT". Ett namn på 12 tecken bryts unde
 
 ### B12 – Låg: temaväljaren bryter "○ Ljust" på två rader
 
-I Pub-läge visas "○" på en rad och "Ljust" på nästa, medan "● Pub" står på en rad. Det gäller båda bredderna.
-**Skärmdump:** `412-pub-02-installningar.png`
+Alternativet Ljust bryts alltid på två rader ("○"/"●" ovanför "Ljust"), medan Pub står på en rad. Det gäller
+båda temana och båda bredderna.
+**Skärmdumpar:** `412-pub-02-installningar.png`, `412-ljust-02-installningar.png`
 
 ### B13 – Låg: otydlig Ångra-etikett vid turbyte
 
@@ -197,7 +210,8 @@ på skärmen jämförd med facit:
 - T17: tre missar, "Förslag" på 1, Stege stryks och knappen visar "Stege ✗".
 - T18/T19: 20/1/18/Stege som alternativ. När 20, 1 och 18 är upptagna startar Stege automatiskt, eftersom
   strykning är blockerad.
-- T28 wrap 5-20-1: 30 p. T38: förlängning åt båda hållen i ordningen 13, 5, 4 ger 66 p. T39 över wrap: 66 p.
+- T28 wrap 5-20-1: 30 p. T29 12-5-20 via vanlig inmatning ger Stege (30 p) bland valen och MPR 6,00 (D12/T5/S20). K6:
+  startstege med upptagen Stege ger bara siffrorna. T38: förlängning åt båda hållen i ordningen 13, 5, 4 ger 66 p. T39 över wrap: 66 p.
 - T45 lucka: 0 p, MPR 1,50, 50 %. T48/T66 fel i omgång 3: 0 p, MPR 2,00, 67 %.
 - T65b: D/T på stegpilar ger 30 p och MPR 6,00. Stege upptäckt i efterhand med T20/S1/D18 och en förlängning ger
   66 p och MPR 4,50.
@@ -231,9 +245,10 @@ på skärmen jämförd med facit:
 - Notering: dnd-kit sväljer klick under de första ca 50 ms efter en dragning. Det spelar ingen roll för en
   människa, men tester behöver vänta.
 
-**Visuellt** (alla skärmar i 412×915 och 360×800, Pub och Ljust, 1, 4 och 8 spelare): inga engelska texter i UI:t
-(bortsett från B5), ingen sidledsscroll, och kontrasten är god i båda temana. Resultattavlan med 8 spelare ryms
-utan scroll vid 412×915 i både normalt läge och stegeläge.
+**Visuellt** (alla 40 skärmar × 4 varianter: 412×915 och 360×800, Pub och Ljust, 1, 4 och 8 spelare; varje bild
+granskad): inga engelska texter i det synliga UI:t (bortsett från B5) och ingen sidledsscroll (uppmätt).
+Resultattavlan med 8 spelare ryms utan scroll vid 412×915 i både normalt läge och stegeläge (uppmätt). Kontrasten
+är **bedömd visuellt, inte uppmätt**. Ingen text såg svag ut i något av temana.
 
 ## Inte testat
 
@@ -243,7 +258,7 @@ utan scroll vid 412×915 i både normalt läge och stegeläge.
 
 ## Nya e2e-tester
 
-`e2e/qa.spec.ts`: 47 tester körs i den vanliga sviten. Av dem är 7 markerade `test.fail` för B1 (två storlekar),
-B2, B3, B4, B5 och B6. Testerna ska vändas till vanliga tester när buggarna är rättade. De 4 skärmdumpstesterna
-körs bara med `QA_SCREENS=1`. Hela sviten (`npm run test:e2e`) är grön: 52 passerade, varav 7 förväntade
+`e2e/qa.spec.ts`: 49 tester körs i den vanliga sviten. Av dem är 8 markerade `test.fail` för B1 (två storlekar),
+B2 (två vägar), B3, B4, B5 och B6. Testerna ska vändas till vanliga tester när buggarna är rättade. De 4 skärmdumpstesterna
+körs bara med `QA_SCREENS=1`. Hela sviten (`npm run test:e2e`) är grön: 54 passerade, varav 8 förväntade
 misslyckanden, och 4 överhoppade. `npm test` (260) och `npm run build` passerar också.

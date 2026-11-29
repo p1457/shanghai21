@@ -255,7 +255,7 @@ test.describe('regler genom UI', () => {
     await expect(page.getByTestId('score-Solo')).toHaveText(String(20 + 1 + 18 + 30));
   });
 
-  test('T28/T29: stege över wrap 5-20-1 och 12-5-20', async ({ page }) => {
+  test('T28 + K6: stege över wrap 5-20-1, sedan 12-5-20 med upptagen Stege', async ({ page }) => {
     await soloMatch(page);
     await page.getByRole('button', { name: 'STEGE' }).click();
     await ladderDart(page, 5);
@@ -264,6 +264,19 @@ test.describe('regler genom UI', () => {
     await expect(page.getByTestId('stege-stanna')).toHaveText('STANNA (30 p)');
     await page.getByTestId('stege-stanna').click();
     await expect(page.getByTestId('score-Solo')).toHaveText('30');
+    // T29 i rundan efter (vanlig inmatning): 12, 5, 20 är en startstege men Stege är upptagen.
+    await round(page, ['S12', 'S5', 'S20']);
+    for (const f of ['12', '5', '20']) await expect(page.getByTestId(`choose-${f}`)).toBeVisible();
+    await expect(page.getByTestId('choose-stege')).toHaveCount(0);
+  });
+
+  test('T29: stege 12-5-20 via vanlig inmatning ger Stege som val och 30 p', async ({ page }) => {
+    await soloMatch(page);
+    await round(page, ['D12', 'T5', 'S20']);
+    await expect(page.getByTestId('choose-stege')).toContainText('30 p');
+    await page.getByTestId('choose-stege').click();
+    await page.getByTestId('stege-stanna').click();
+    expect(await sbRow(page, 'Solo')).toEqual(['30', '30,0', '6,00', '100 %']);
   });
 
   test('T38: förlängning åt båda hållen i valfri ordning (13, 5, 4) ger 66', async ({ page }) => {
@@ -557,6 +570,27 @@ test.describe('robusthet', () => {
     await expect(page.getByTestId('score-Solo')).toHaveText('80');
   });
 
+  // BUGG (samma orsak, andra vägen): "‹ Ändra pilar" (removeLastDart) tar bort allt efter sista pilen,
+  // så en rättning av en annan spelares runda som gjorts på fältvalsarket försvinner.
+  test.fail('rättning av annan spelares runda överlever "‹ Ändra pilar"', async ({ page }) => {
+    await freshStart(page);
+    await addPlayers(page, ['Anna', 'Bert']);
+    await startMatch(page, ['Anna', 'Bert']);
+    await round(page, ['S1', 'M', 'M']);
+    await round(page, ['S2', 'M', 'M']);
+    await round(page, ['S3', 'S4', 'M']); // Anna på fältvalsarket
+    await expect(page.getByTestId('choose-4')).toBeVisible();
+    await page.getByRole('button', { name: 'Protokoll' }).click();
+    await page.getByRole('button', { name: /Bert, 2: 2\. Rätta\./ }).click();
+    await page.locator('.edit-darts select').nth(1).selectOption('T2');
+    await page.getByRole('button', { name: 'Spara rättning' }).click();
+    await page.getByRole('button', { name: '✕ Stäng' }).click();
+    await expect(page.getByTestId('score-Bert')).toHaveText('8');
+    await page.getByRole('button', { name: '‹ Ändra pilar' }).click();
+    await shot(page, 'bug-editround-lost-andra-pilar');
+    await expect(page.getByTestId('score-Bert')).toHaveText('8');
+  });
+
   test('avbruten match (menyn och "Starta ny") räknas inte i statistiken', async ({ page }) => {
     await soloMatch(page);
     await round(page, ['S1', 'M', 'M']);
@@ -771,6 +805,14 @@ test.describe('layout', () => {
     const texts = await page.evaluate(() =>
       Array.from(document.querySelectorAll('[id^="DndDescribedBy"], [id^="DndLiveRegion"]')).map((e) => e.textContent ?? ''),
     );
+    if (SHOTS) {
+      // Gör de dolda skärmläsartexterna synliga för skärmdumpen.
+      await page.addStyleTag({
+        content:
+          '[id^="DndDescribedBy"],[id^="DndLiveRegion"]{position:static!important;clip:auto!important;clip-path:none!important;width:auto!important;height:auto!important;overflow:visible!important;white-space:normal!important;display:block!important;background:#ff0;color:#000;padding:8px;font-size:14px}',
+      });
+      await shot(page, 'bug-dnd-engelska');
+    }
     expect(texts.join(' ')).not.toMatch(/press the space bar|Draggable item|droppable area/);
   });
 });
@@ -991,7 +1033,7 @@ for (const vp of VIEWPORTS) {
         await page.getByRole('button', { name: 'Fortsätt spela' }).click();
       }
 
-      // Matchslut med 8 spelare och delad vinst med 2.
+      // Matchslut med 8 och med 2 spelare (en ensam vinnare i båda).
       for (const n of [8, 2]) {
         const full = generate(ref(n), n === 2 ? 3 : 11);
         // Ta bort sista spelarens sista runda (sista händelserna) genom att spela om utan dem.
